@@ -1,0 +1,136 @@
+created the app.js file to set up the Express server
+added the postgres to connect to the database and tested it before i proceeded
+created the auth.js file to handle authentication and authorization
+created the admin.js file to handle admin-specific routes
+created the auth.js file to handle authentication routes
+set up environment variables in the .env file for database connection and JWT secret
+
+
+
+
+
+///////////////////////////////////////////
+login 
+
+
+  // const [email, setEmail] = useState("");
+  // const [password_hash, setPassword] = useState("");
+  // const [role, setRole] = useState("");
+  // const [showPassword, setShowPassword] = useState(false);
+  // const [loading, setLoading] = useState(false);
+  // const [error, setError] = useState("");
+  
+  // const navigate = useNavigate();
+  // const { login } = useContext(AuthContext); // 👈 use the login function from context
+
+  // const handleLogin = async (e) => {
+  //   e.preventDefault();
+  //   setLoading(true);
+  //   setError("");
+
+  //   try {
+  //     // 🔐 Send login request to backend
+  //     const res = await api.post("/login", { email, password_hash });
+  //     const { user, token } = res.data;
+        
+  //     // ✅ Role validation (frontend check)
+  //     if (user.role !== role) {
+  //       setError("Wrong role selected. Please select the correct role.");
+  //       setLoading(false);
+  //       return;
+  //     }
+
+  //     //  Use context to log in globally
+  //     login(token); // this sets token in localStorage & updates AuthContext
+
+  //     //  Optional: store extra user info if needed
+  //     localStorage.setItem("user", JSON.stringify(user));
+
+  //     //  Navigate to correct dashboard
+  //     navigate(`/${user.role}/dashboard`, { replace: true });
+  //   } catch (err) {
+  //     setError(err.response?.data?.message || "Login failed. Please try again.");
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
+
+//   const handleLogin = async (e) => {
+//   e.preventDefault();
+//   setLoading(true);
+//   setError("");
+
+//   try {
+//     const res = await api.post("/login", { email, password }); // Use clear text password
+//     const { user, token } = res.data;
+        
+//     // ✅ Backend role validation
+//     if (user.role !== role) {
+//       setError("Wrong role selected. Please select the correct role.");
+//       return;
+//     }
+
+//     localStorage.setItem("token", token); // Set token in localStorage
+//     login(token); // Update context after successful login
+//     localStorage.setItem("user", JSON.stringify(user));
+//     navigate(`/${user.role}/dashboard`, { replace: true });
+//   } catch (err) {
+//     setError(err.response?.data?.message || "Login failed. Please try again.");
+//   } finally {
+//     setLoading(false);
+//   }
+// };
+
+
+
+
+53.33/100 50
+84.55 35
+10  10
+77.14 5
+29.5925
+10
+3.857
+26.665
+
+
+   {/* Role Selection */}es4.,5,
+          {/* <FormGroup>
+            <SelectWrapper>
+              <select
+                value={role}
+                onChange={(e) => setRole(e.target.value)}
+                required
+              >
+                <option value="" disabled>
+                  Select your role
+                </option>
+                <option value="admin">Admin</option>
+                <option value="teacher">Teacher</option>
+                <option value="parent">Parent</option>
+              </select>
+            </SelectWrapper>
+          </FormGroup> */}
+
+
+          code = MONIcliq
+          refer =WASSCE
+          amt:19
+          0244783838
+
+
+          0020302114
+          s =WGR250212953
+          P= 718398852830
+          23/JUNE/2007 
+
+
+          4,7,5 ,6,76
+
+
+          WRG250217333
+          718128092624 
+
+
+          0010117537
+           

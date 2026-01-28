@@ -1,0 +1,33 @@
+// import axios from 'axios'; 
+// // import { getAuthToken } from '../utils/auth';
+// const api = axios.create({
+//     baseURL : 'http://localhost:3000',
+//     headers: {
+//         'Content-Type': 'application/json',
+//     },
+// })
+ 
+
+// // add token automatically
+// api.interceptors.request.use((config) => {
+//   const token = localStorage.getItem("token");
+//   if (token) config.headers.Authorization = `Bearer ${token}`;
+//   return config;
+// });
+
+//  export default api;
+
+
+
+import axios from 'axios';
+
+const api = axios.create({
+  baseURL: 'http://localhost:3000',
+  withCredentials: true, // important! sends cookies automatically
+  headers: {
+    'Content-Type': 'application/json',
+  },
+});
+
+export default api;
+ 
