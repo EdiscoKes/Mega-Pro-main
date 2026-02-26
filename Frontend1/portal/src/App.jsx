@@ -33,6 +33,14 @@ import TeacherStudentReport from './pages/Teacher/TeacherStudentReport';
 import StudentAttendanceHistory from './pages/Teacher/StudentAttendanceHistory';
 import ParentAttendance from './pages/attendance/ParentAttendance';
 import ParentFees from './pages/Parent/ParentFees';
+import ParentStudentReport from './pages/Parent/ParentStudentReport';
+import AdminNotifications from './pages/Admin/AdminNotifications';
+import AdminMyAnnouncements from './pages/Admin/AdminMyAnnouncements';
+import AnnouncementDetail from './pages/Admin/AnnoucementDetail';
+import NotificationCenter from './pages/Parent/NotificationCenter';
+import AnnouncementDetails from './pages/Parent/AnnouncementDetails';
+import TeacherNotificationCenter from './pages/Teacher/TeacherNotificationCenter';
+import TeacherAnnouncementDetails from './pages/Teacher/TeacherAnnouncementDetails';
 const PlaceholderPage = ({ role, section }) => (
   <div>
     <h1>{role} - {section} Management</h1>
@@ -71,7 +79,11 @@ const App = () => {
              <Route path="students/register" element={<RegisterStudent/>}/>
             
             <Route path="reports" element={<PlaceholderPage role="Admin" section="Reports" />} />
-            <Route path="notifications" element={<PlaceholderPage role="Admin" section="Notifications" />} />
+            <Route path="notifications" element={<AdminMyAnnouncements />} />
+
+            <Route path="/admin/AdminNotifications" element={<AdminNotifications />} />
+            <Route path="/admin/announcements/:id" element={<AnnouncementDetail />} />
+
             <Route path="classes" element={<Classes/>} />
              <Route path="classes/:id" element={<ClassDetailPage/>} />
             
@@ -96,7 +108,9 @@ const App = () => {
   
 
 
-            <Route path="notifications" element={<PlaceholderPage role="Teacher" section="Notifications" />} />
+            {/* <Route path="notifications" element={<PlaceholderPage role="Teacher" section="Notifications" />} /> */}
+            <Route path="notifications" element={<TeacherNotificationCenter />} />
+<Route path="announcement/:id" element={<TeacherAnnouncementDetails />} />
             <Route path="*" element={<Navigate to="dashboard" replace />} />
           </Route>
         </Route>
@@ -109,9 +123,14 @@ const App = () => {
             <Route path="dashboard" element={<ParentDashboard />} />
             {/* <Route path="attendance" element={<ParentAttendance/>} /> */}
             <Route path="/parent/student/:studentId/attendance" element={<ParentAttendance />} />
+
+
             {/* <Route path="fees" element={<PlaceholderPage role="Parent" section="Fees" />} /> */}
             <Route path="student/:studentId/fees" element={<ParentFees/>} />
-            <Route path="notifications" element={<PlaceholderPage role="Parent" section="Notifications" />} />
+            <Route path="student/:studentId/reports" element={<ParentStudentReport/>} />
+            <Route path="notifications" element={<NotificationCenter />} />
+                <Route path="/parent/announcement/:id" element={<AnnouncementDetails />} />
+            
             <Route path="*" element={<Navigate to="dashboard" replace />} />
           </Route>
         </Route>

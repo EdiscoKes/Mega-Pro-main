@@ -25,6 +25,7 @@ const todoRoutes = require('./routes/todoRoutes');
 
 const feeRoutes = require('./routes/feeRoutes');
 const announcementRoutes = require('./routes/announcementRoutes');
+const notificationRoutes = require('./routes/notificationRoutes');
 const authRoutes = require('./routes/auth');
 const auths = require('./routes/Auths');
 const teacherRoutes = require('./routes/teacherRoutes');
@@ -94,6 +95,8 @@ app.use("/grade-page", gradePageRoutes);
 ///user routes checking
 
 app.use("/auths", require("./routes/Auths"));
+
+app.use("/api/notifications", notificationRoutes);
 
 
  

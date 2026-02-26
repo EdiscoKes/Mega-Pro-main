@@ -4,6 +4,9 @@
 
 const pool = require("../config/db");
 
+  const sendNotification = require('../utils/sendNotification');
+
+
 /* =====================================================
    ADMIN: CREATE OR UPDATE STUDENT FEE
 ===================================================== */
@@ -110,6 +113,34 @@ exports.recordPayment = async (req, res) => {
     console.error("❌ Payment error:", error);
     res.status(500).json({ message: "Server error" });
   }
+
+
+
+// After updating fee record
+const outstanding = Number(fee.total_due) - newPaid;
+
+if (outstanding > 0 || newPaid > 0) {  // notify on change
+  // Get parent
+  const student = await pool.query(
+    'SELECT parent_id FROM students WHERE id = $1',
+    [studentId]  // you need to have studentId available
+  );
+  const parentId = student.rows[0]?.parent_id;
+
+  if (parentId) {
+    await sendNotification({
+      title: outstanding > 0 ? "Fee Reminder" : "Payment Received",
+      message: outstanding > 0 
+        ? `Outstanding: GHS ${outstanding.toFixed(2)} for ${term}`
+        : `Payment of GHS ${amount} received. Thank you!`,
+      type: 'fee',
+      target_user_id: parentId,
+      created_by: req.user.id,
+      priority: outstanding > 0 ? 'normal' : 'low',
+      metadata: { feeId, term, amount }
+    });
+  }
+}
 };
 
 

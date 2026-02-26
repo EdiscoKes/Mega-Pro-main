@@ -111,3 +111,116 @@ exports.getStudentProfileForParent = async (req, res) => {
     res.status(500).json({ message: "Server error" });
   }
 };
+
+
+
+
+exports.getWardAcademicReport = async (req, res) => {
+  const { studentId } = req.params;
+  const parentId = req.user.id;
+
+  try {
+    // 1. Verify ownership + get class_id
+    const ownership = await pool.query(
+      `SELECT 
+         s.class_id,
+         CONCAT(s.first_name, ' ', s.last_name) AS student_name
+       FROM students s
+       WHERE s.id = $1 AND s.parent_id = $2`,
+      [studentId, parentId]
+      
+    );
+
+    if (ownership.rows.length === 0) {
+      return res.status(403).json({ message: "Not your child or student not found" });
+    }
+
+    const { class_id } = ownership.rows[0];
+
+    // 2. Reuse your existing homeroom report logic
+    // (adapt getStudentHomeroomReport logic here – simplified version)
+
+    const reportData = await pool.query(
+      `SELECT 
+         gc.subject, 
+         gg.component, 
+         gg.score
+       FROM grading_classes gc
+       JOIN grading_grades gg ON gc.id = gg.class_id
+       JOIN grading_students gs ON gs.id = gg.student_id
+       WHERE gc.class_id = $1 
+         AND gs.student_id = $2`,
+      [class_id, studentId]
+    );
+
+    // 3. Group into subjects (same as your teacher function)
+    const subjectMap = {};
+
+    reportData.rows.forEach(row => {
+      if (!subjectMap[row.subject]) {
+        subjectMap[row.subject] = {
+          subject: row.subject,
+          midterm: 0, project: 0, classwork: 0, homework: 0, finalExam: 0
+        };
+      }
+      if (['midterm','project','classwork','homework','finalExam'].includes(row.component)) {
+        subjectMap[row.subject][row.component] = Number(row.score) || 0;
+      }
+    });
+
+    const subjects = Object.values(subjectMap).map(s => {
+      const total = s.midterm + s.project + s.classwork + s.homework + s.finalExam;
+      const average = total / 5;
+      return {
+        ...s,
+        total,
+        average: average.toFixed(1),
+        letterGrade: getLetterGrade(average)  // copy your helper function here
+      };
+    });
+
+    res.json({ subjects });
+  } catch (err) {
+    console.error("Parent report error:", err);
+    res.status(500).json({ message: "Failed to load report" });
+  }
+};
+
+// Reuse your getLetterGrade function (copy it here or import)
+function getLetterGrade(avg) {
+  if (avg >= 90) return "A";
+  if (avg >= 85) return "A-";
+  if (avg >= 80) return "B+";
+  if (avg >= 75) return "B";
+  if (avg >= 70) return "B-";
+  if (avg >= 65) return "C+";
+  if (avg >= 60) return "C";
+  if (avg >= 55) return "C-";
+  if (avg >= 50) return "D";
+  return "F";
+}
+
+
+
+
+exports.getParentProfile = async (req, res) => {
+  const parentId = req.user.id;
+
+  try {
+    const result = await pool.query(
+      `SELECT id, first_name, last_name, email, phone, profile_picture_url
+       FROM users 
+       WHERE id = $1 AND role = 'parent'`,
+      [parentId]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({ message: "Profile not found" });
+    }
+
+    res.json(result.rows[0]);
+  } catch (err) {
+    console.error("Profile fetch error:", err);
+    res.status(500).json({ message: "Server error" });
+  }
+};

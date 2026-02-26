@@ -981,6 +981,21 @@ const Sidebar = ({ userRole = 'admin', isMenuOpen, toggleMenu }) => {
   const [wards, setWards] = useState([]);
   const [loadingWards, setLoadingWards] = useState(true);
 
+////parent
+  const [openSection, setOpenSection] = useState(null);
+const [openChild, setOpenChild] = useState(null);
+const toggleSection = (sectionKey) => {
+  setOpenSection((prev) => (prev === sectionKey ? null : sectionKey));
+};
+
+const toggleChild = (childId) => {
+  setOpenChild((prev) => (prev === childId ? null : childId));
+};
+
+
+
+
+
   // Fetch wards only for parents
   useEffect(() => {
     if (userRole === 'parent') {
@@ -1004,102 +1019,186 @@ const Sidebar = ({ userRole = 'admin', isMenuOpen, toggleMenu }) => {
 
   const isActive = (path) => location.pathname === path;
 
-  // ────────────────────────────────────────────────
-  // Render parent-specific sidebar
-  // ────────────────────────────────────────────────
-  const renderParentSidebar = () => (
-    <>
-      {/* Global links (no child selection needed) */}
-      {ParentGlobalLinks.map((link) => (
-        <div key={link.label}>
-          <NavItem
-            as={Link}
-            to={link.path}
-            onClick={toggleMenu}
-            isCollapsed={isCollapsed}
-            isActive={isActive(link.path)}
-          >
-            <div style={{ display: 'flex', alignItems: 'center' }}>
-              <link.icon />
-              <span>{link.label}</span>
-            </div>
-          </NavItem>
-        </div>
-      ))}
+ 
 
-      {/* My Children – expandable section */}
-      <div>
+const renderParentSidebar = () => (
+  <>
+    {/* Global links */}
+    {ParentGlobalLinks.map((link) => (
+      <div key={link.label}>
         <NavItem
-          as="div"
-          onClick={() => toggleDropdown('my-children')}
+          as={Link}
+          to={link.path}
+          onClick={toggleMenu}
           isCollapsed={isCollapsed}
-          isActive={false}
+          isActive={isActive(link.path)}
         >
-          <div style={{ display: 'flex', alignItems: 'center' }}>
-            <FaUserFriends />
-            <span>My Children</span>
+          <div style={{ display: "flex", alignItems: "center" }}>
+            <link.icon />
+            <span style={{ marginLeft: isCollapsed ? 0 : 12 }}>
+              {link.label}
+            </span>
           </div>
-          {!isCollapsed && (
-            openDropdown === 'my-children' ? (
-              <FaChevronDown size={12} />
-            ) : (
-              <FaChevronRight size={12} />
-            )
-          )}
         </NavItem>
-
-        <SubMenu
-          isOpen={openDropdown === 'my-children'}
-          isCollapsed={isCollapsed}
-        >
-          {loadingWards ? (
-            <div style={{ padding: '12px 0', color: '#888', fontSize: '13px' }}>
-              Loading children...
-            </div>
-          ) : wards.length === 0 ? (
-            <div style={{ padding: '12px 0', color: '#888', fontSize: '13px' }}>
-              No children linked to your account
-            </div>
-          ) : (
-            wards.map((ward) => (
-              <div key={ward.id}>
-                <ChildHeader>
-                  {ward.first_name} {ward.last_name}
-                </ChildHeader>
-                <ChildInfo>
-                  {ward.admission_no || ward.code || 'No code'} • {ward.class_name || 'Not assigned'}
-                </ChildInfo>
-
-                <Link
-                  to={`/parent/student/${ward.id}/attendance`}
-                  onClick={toggleMenu}
-                  style={{ display: 'block', padding: '6px 0 6px 8px' }}
-                >
-                  Attendance
-                </Link>
-
-                <Link
-                  to={`/parent/student/${ward.id}/fees`}
-                  onClick={toggleMenu}
-                  style={{ display: 'block', padding: '6px 0 6px 8px' }}
-                >
-                  Fees
-                </Link>
-
-                <Link
-                  to={`/parent/student/${ward.id}/reports`}
-                  onClick={toggleMenu}
-                  style={{ display: 'block', padding: '6px 0 6px 8px' }}
-                >
-                  Reports
-                </Link>
-              </div>
-            ))
-          )}
-        </SubMenu>
       </div>
-    </>
-  );
+    ))}
+
+    {/* My Children Section */}
+    <div>
+      <NavItem
+        as="div"
+        onClick={() => toggleSection("my-children")}
+        isCollapsed={isCollapsed}
+        isActive={false}
+      >
+        <div style={{ display: "flex", alignItems: "center" }}>
+          <FaUserFriends style={{ marginRight: isCollapsed ? 0 : 12 }} />
+          <span>My Children</span>
+        </div>
+
+        {!isCollapsed &&
+          (openSection === "my-children" ? (
+            <FaChevronDown size={12} />
+          ) : (
+            <FaChevronRight size={12} />
+          ))}
+      </NavItem>
+
+      <SubMenu
+        isOpen={openSection === "my-children"}
+        isCollapsed={isCollapsed}
+        style={{ paddingTop: 8, paddingBottom: 12 }}
+      >
+        {loadingWards ? (
+          <div style={{ padding: "12px 16px", color: "#aaa", fontSize: 13 }}>
+            Loading children...
+          </div>
+        ) : wards.length === 0 ? (
+          <div style={{ padding: "16px", color: "#888", fontSize: 13 }}>
+            No children linked to your account
+          </div>
+        ) : (
+          wards.map((ward) => {
+            const isChildOpen = openChild === ward.id;
+
+            return (
+              <div key={ward.id}>
+                {/* Child Header */}
+                <div
+                  onClick={() => toggleChild(ward.id)}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    padding: "10px 16px",
+                    cursor: "pointer",
+                    background: isChildOpen
+                      ? "rgba(46,125,50,0.08)"
+                      : "transparent",
+                    borderRadius: 6,
+                    margin: "4px 8px",
+                    transition: "all 0.2s",
+                  }}
+                >
+                  {/* Avatar */}
+                  <div
+                    style={{
+                      width: 32,
+                      height: 32,
+                      borderRadius: "50%",
+                      background: "#a5d6a7",
+                      color: "#1b5e20",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      fontWeight: "bold",
+                      fontSize: 14,
+                      marginRight: 12,
+                    }}
+                  >
+                    {ward.first_name?.[0]?.toUpperCase() || "?"}
+                  </div>
+
+                  {/* Name */}
+                  <div style={{ flex: 1 }}>
+                    <div style={{ fontWeight: 600, color: "#1b5e20" }}>
+                      {ward.first_name} {ward.last_name}
+                    </div>
+                    <div style={{ fontSize: 11, color: "#666" }}>
+                      {ward.admission_no || ward.code || "—"} •{" "}
+                      {ward.class_name || "N/A"}
+                    </div>
+                  </div>
+
+                  {!isCollapsed &&
+                    (isChildOpen ? (
+                      <FaChevronDown size={12} color="#2e7d32" />
+                    ) : (
+                      <FaChevronRight size={12} color="#757575" />
+                    ))}
+                </div>
+
+                {/* Child Links */}
+                {isChildOpen && (
+                  <div style={{ paddingLeft: 44, paddingBottom: 8 }}>
+                    <Link
+                      to={`/parent/student/${ward.id}/attendance`}
+                      onClick={toggleMenu}
+                      style={subLinkStyle}
+                    >
+                      <FaClipboardCheck
+                        style={{ marginRight: 10, fontSize: 14 }}
+                      />
+                      Attendance
+                    </Link>
+
+                    <Link
+                      to={`/parent/student/${ward.id}/fees`}
+                      onClick={toggleMenu}
+                      style={subLinkStyle}
+                    >
+                      <FaMoneyBillAlt
+                        style={{ marginRight: 10, fontSize: 14 }}
+                      />
+                      Fees
+                    </Link>
+
+                    <Link
+                      to={`/parent/student/${ward.id}/reports`}
+                      onClick={toggleMenu}
+                      style={subLinkStyle}
+                    >
+                      <FaChartLine
+                        style={{ marginRight: 10, fontSize: 14 }}
+                      />
+                      Reports
+                    </Link>
+                  </div>
+                )}
+              </div>
+            );
+          })
+        )}
+      </SubMenu>
+    </div>
+  </>
+);
+
+const subLinkStyle = {
+  display: "flex",
+  alignItems: "center",
+  padding: "8px 12px",
+  color: "#424242",
+  textDecoration: "none",
+  borderRadius: 6,
+  transition: "all 0.2s",
+};
+
+
+
+
+
+
+  
 
   // ────────────────────────────────────────────────
   // Render admin/teacher sidebar (original structure)
@@ -1149,8 +1248,8 @@ const Sidebar = ({ userRole = 'admin', isMenuOpen, toggleMenu }) => {
       icon: FaBell,
       label: 'Notifications',
       children: [
-        { label: 'All Notifications', path: '/admin/notifications/all' },
-        { label: 'Create Notification', path: '/admin/notifications/new' },
+        { label: 'Create Notification', path: '/admin/AdminNotifications' },
+        { label: 'All', path: '/admin/notifications' },
       ],
     },
     {

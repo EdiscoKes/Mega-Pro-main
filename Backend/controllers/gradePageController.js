@@ -2,6 +2,8 @@
 
 const pool = require("../config/db");
 
+const sendNotification = require('../utils/sendNotification');
+
 /**
  * Allowed grading components
  */
@@ -236,6 +238,18 @@ exports.saveGrades = async (req, res) => {
   } finally {
     client.release();
   }
+
+
+
+  await sendNotification({
+  title: "New Grade Posted",
+  message: `${subject} - ${score}/${max_points} (${letterGrade})`,
+  type: 'grade',
+  target_user_id: parentId,
+  created_by: teacherId,
+  priority: 'normal',
+  metadata: { subject, gradeItemId, studentId }
+});
 };
 
 

@@ -1,231 +1,119 @@
-// import React from 'react';
+
+
+
+
+
+
+// import React, { useEffect, useState } from 'react';
 // import styled from 'styled-components';
-// import { FaBell, FaUserCircle } from 'react-icons/fa';
-// import ThemeToggleButton from '../Global/ThemeToggleButton';
-
-// const TopbarContainer = styled.header`
-//   position: sticky;
-//   top: 0;
-//   left: 0;
-//   width: 100%;
-//   height: 60px;
-//   background: ${({ theme }) => theme.cardBackground};
-//   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-//   display: flex;
-//   justify-content: flex-end; // Push content to the right
-//   align-items: center;
-//   padding: 0 20px;
-//   z-index: 990;
-// `;
-
-// const UserSection = styled.div`
-//   display: flex;
-//   align-items: center;
-// `;
-
-// const IconWrapper = styled.div`
-//   position: relative;
-//   cursor: pointer;
-//   margin-right: 20px;
-//   color: ${({ theme }) => theme.text};
-  
-//   &:hover {
-//     color: ${({ theme }) => theme.primary};
-//   }
-// `;
-
-// const UserProfile = styled.div`
-//   display: flex;
-//   align-items: center;
-//   font-weight: 500;
-//   margin-left: 10px;
-//   cursor: pointer;
-  
-//   span {
-//     margin-left: 8px;
-//     @media (max-width: 576px) {
-//       display: none;
-//     }
-//   }
-// `;
-
-// const Topbar = ({ userRole }) => {
-//   const username = userRole.charAt(0).toUpperCase() + userRole.slice(1);
-  
-//   // Placeholder for quick access notification sidebar
-//   const handleQuickNotifications = () => {
-//     alert('Quick Notifications Sidebar toggle/display logic here.');
-//   };
-
-//   return (
-//     <TopbarContainer>
-//       <UserSection>
-//         <ThemeToggleButton />
-        
-//         <IconWrapper onClick={handleQuickNotifications}>
-//           <FaBell size={20} />
-//           {/* Badge Placeholder */}
-//           {/* <Badge>3</Badge> */} 
-//         </IconWrapper>
-        
-//         <UserProfile>
-//           <FaUserCircle size={24} />
-//           <span>{username}</span>
-//         </UserProfile>
-//       </UserSection>
-//     </TopbarContainer>
-//   );
-// };
-
-// export default Topbar;
-
-
-
-
-
-
-
-
-
-
-// import React, { useState } from 'react';
-// import styled from 'styled-components';
-// import { FaBell, FaUserCircle, FaSignOutAlt, FaTimes } from 'react-icons/fa';
 // import { motion, AnimatePresence } from 'framer-motion';
+// import {
+//   FaBell,
+//   FaUserCircle,
+//   FaSignOutAlt,
+//   FaTimes,
+//   FaTrash
+// } from 'react-icons/fa';
 // import { useNavigate } from 'react-router-dom';
 // import ThemeToggleButton from '../Global/ThemeToggleButton';
+// import api from '../../api/api';
 
-// // --- Styled Components ---
+// /* ───────────────────────────────────────────── */
+// /* Styled Components */
+// /* ───────────────────────────────────────────── */
 
 // const TopbarContainer = styled.header`
 //   position: sticky;
 //   top: 0;
-//   left: 0;
 //   width: 100%;
 //   height: 70px;
-//   background: rgba(255, 255, 255, 0.95);
-//   backdrop-filter: blur(12px);
-//   border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+//   background: ${({ theme }) => theme.background};
+//   color: ${({ theme }) => theme.text};
+//   border-bottom: 1px solid ${({ theme }) => theme.border};
 //   display: flex;
 //   justify-content: flex-end;
 //   align-items: center;
 //   padding: 0 24px;
-//   z-index: 990;
-//   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+//   z-index: 1000;
 // `;
 
 // const RightSection = styled.div`
 //   display: flex;
 //   align-items: center;
-//   gap: 16px;
+//   gap: 18px;
 // `;
 
 // const IconButton = styled(motion.button)`
 //   position: relative;
 //   background: none;
 //   border: none;
-//   color: #64748b;
+//   color: #2563eb;
 //   cursor: pointer;
-//   padding: 8px;
+//   padding: 16px;
 //   border-radius: 12px;
-//   display: flex;
-//   align-items: center;
-//   justify-content: center;
-//   transition: all 0.2s ease;
 
 //   &:hover {
-//     background: rgba(99, 102, 241, 0.1);
-//     color: #6366f1;
+//     background: rgba(37,99,235,0.12);
+//     transform: scale(1.05);
 //   }
 // `;
 
-// const Badge = styled(motion.span)`
+// const Badge = styled.span`
 //   position: absolute;
-//   top: 4px;
-//   right: 4px;
+//   top: 2px;
+//   right: 2px;
 //   background: #ef4444;
 //   color: white;
 //   font-size: 10px;
-//   font-weight: 600;
-//   width: 16px;
-//   height: 16px;
+//   font-weight: 700;
+//   min-width: 18px;
+//   height: 18px;
 //   border-radius: 50%;
 //   display: flex;
-//   align-items: center;
 //   justify-content: center;
-//   border: 2px solid white;
+//   align-items: center;
 // `;
 
 // const UserMenu = styled.div`
 //   position: relative;
 // `;
 
-// const UserButton = styled(motion.button)`
-//   display: flex;
-//   align-items: center;
-//   gap: 10px;
-//   background: none;
-//   border: none;
-//   color: #1e293b;
-//   font-weight: 500;
-//   cursor: pointer;
-//   padding: 8px 12px;
-//   border-radius: 12px;
-//   transition: all 0.2s ease;
-
-//   &:hover {
-//     background: rgba(99, 102, 241, 0.1);
-//   }
-
-//   span {
-//     @media (max-width: 576px) {
-//       display: none;
-//     }
-//   }
-// `;
-
 // const DropdownMenu = styled(motion.div)`
 //   position: absolute;
-//   top: 60px;
+//   top: 50px;
 //   right: 0;
-//   width: 200px;
-//   background: white;
-//   border-radius: 16px;
-//   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+//   width: 180px;
+//   background: ${({ theme }) => theme.background};
+//   border-radius: 12px;
+//   border: 1px solid ${({ theme }) => theme.border};
+//   box-shadow: 0 10px 25px rgba(0,0,0,0.2);
 //   overflow: hidden;
-//   z-index: 1000;
-//   border: 1px solid rgba(0, 0, 0, 0.08);
 // `;
 
-// const DropdownItem = styled(motion.button)`
+// const DropdownItem = styled.button`
 //   width: 100%;
 //   padding: 12px 16px;
-//   background: none;
 //   border: none;
+//   background: none;
 //   text-align: left;
-//   color: #475569;
-//   font-weight: 500;
 //   display: flex;
-//   align-items: center;
 //   gap: 10px;
+//   align-items: center;
 //   cursor: pointer;
-//   transition: all 0.2s ease;
+//   color: ${({ theme }) => theme.text};
 
 //   &:hover {
-//     background: rgba(99, 102, 241, 0.1);
-//     color: #6366f1;
-//   }
-
-//   &:not(:last-child) {
-//     border-bottom: 1px solid rgba(0, 0, 0, 0.06);
-//   }
-
-//   svg {
-//     font-size: 18px;
+//     background: ${({ theme }) => theme.hoverBg};
 //   }
 // `;
 
-// // --- Notification Panel (Slides from Right) ---
+// const BlurOverlay = styled(motion.div)`
+//   position: fixed;
+//   inset: 0;
+//   backdrop-filter: blur(6px);
+//   background: rgba(0,0,0,0.35);
+//   z-index: 1100;
+// `;
 
 // const NotificationPanel = styled(motion.div)`
 //   position: fixed;
@@ -233,13 +121,13 @@
 //   right: 0;
 //   width: 380px;
 //   height: 100vh;
-//   background: white;
-//   box-shadow: -8px 0 30px rgba(0, 0, 0, 0.15);
+//   background: ${({ theme }) => theme.background};
+//   box-shadow: -8px 0 30px rgba(0,0,0,0.3);
 //   z-index: 1200;
 //   padding: 24px;
 //   overflow-y: auto;
 
-//   @media (max-width: 480px) {
+//   @media(max-width:480px){
 //     width: 100%;
 //   }
 // `;
@@ -249,219 +137,230 @@
 //   justify-content: space-between;
 //   align-items: center;
 //   margin-bottom: 20px;
-//   padding-bottom: 12px;
-//   border-bottom: 1px solid #e2e8f0;
 // `;
 
-// const PanelTitle = styled.h3`
-//   font-size: 20px;
-//   font-weight: 600;
-//   color: #1e293b;
-// `;
-
-// const ClosePanelButton = styled.button`
-//   background: none;
-//   border: none;
-//   color: #64748b;
+// const NotificationListItem = styled.div`
+//   padding: 14px 16px;
+//   margin-bottom: 12px;
+//   border-radius: 12px;
+//   border: 1px solid rgba(0,0,0,0.1);
 //   cursor: pointer;
-//   padding: 8px;
-//   border-radius: 8px;
-//   display: flex;
-//   align-items: center;
-//   justify-content: center;
+//   transition: 0.25s;
+
+//   background: ${({ unread, viewed }) =>
+//     unread && !viewed
+//       ? 'rgba(239,68,68,0.25)'
+//       : viewed
+//       ? 'rgba(234,179,8,0.30)'
+//       : 'transparent'};
 
 //   &:hover {
-//     background: #f1f5f9;
-//     color: #1e293b;
+//     background: rgba(156,163,175,0.15);
+//     transform: translateY(-2px);
+//   }
+
+//   .header{
+//     display:flex;
+//     justify-content:space-between;
+//     align-items:center;
+//   }
+
+//   .title{
+//     font-weight:700;
+//   }
+
+//   .actions{
+//     display:flex;
+//     gap:8px;
+//   }
+
+//   .time{
+//     font-size:0.8rem;
+//     font-weight:700;
+//     background:rgba(0,0,0,0.65);
+//     color:white;
+//     padding:4px 8px;
+//     border-radius:8px;
+//     margin-top:6px;
+//     display:inline-block;
+//   }
+
+//   .unread-dot{
+//     width:8px;
+//     height:8px;
+//     background:white;
+//     border-radius:50%;
+//     margin-left:6px;
+//     display:inline-block;
 //   }
 // `;
 
-// const NotificationItem = styled.div`
-//   padding: 14px 0;
-//   border-bottom: 1px solid #f1f5f9;
-//   display: flex;
-//   gap: 12px;
-
-//   &:last-child {
-//     border-bottom: none;
-//   }
-// `;
-
-// const NotificationIcon = styled.div`
-//   width: 40px;
-//   height: 40px;
-//   background: ${({ type }) => 
-//     type === 'success' ? '#dcfce7' : 
-//     type === 'warning' ? '#fef3c7' : '#fee2e2'};
-//   color: ${({ type }) => 
-//     type === 'success' ? '#16a34a' : 
-//     type === 'warning' ? '#f59e0b' : '#dc2626'};
-//   border-radius: 12px;
-//   display: flex;
-//   align-items: center;
-//   justify-content: center;
-//   font-size: 18px;
-//   flex-shrink: 0;
-// `;
-
-// const NotificationContent = styled.div`
-//   flex: 1;
-
-//   h4 {
-//     margin: 0 0 4px;
-//     font-size: 15px;
-//     font-weight: 600;
-//     color: #1e293b;
-//   }
-
-//   p {
-//     margin: 0;
-//     font-size: 13px;
-//     color: #64748b;
-//   }
-
-//   small {
-//     display: block;
-//     margin-top: 6px;
-//     font-size: 11px;
-//     color: #94a3b8;
-//   }
-// `;
-
-// // --- Main Component ---
+// /* ───────────────────────────────────────────── */
 
 // const Topbar = ({ userRole }) => {
-//   const [showDropdown, setShowDropdown] = useState(false);
+
 //   const [showNotifications, setShowNotifications] = useState(false);
-//   const [notifications] = useState([
-//     { id: 1, title: 'New Student Enrolled', message: 'John Doe joined Grade 7A', time: '2 min ago', type: 'success' },
-//     { id: 2, title: 'Fee Payment Due', message: 'Reminder: Pay by 10th Nov', time: '1 hour ago', type: 'warning' },
-//     { id: 3, title: 'Teacher Meeting', message: 'Staff meeting at 3 PM today', time: '3 hours ago', type: 'info' },
-//   ]);
+//   const [showDropdown, setShowDropdown] = useState(false);
+//   const [notifications, setNotifications] = useState([]);
+//   const [unreadCount, setUnreadCount] = useState(0);
+//   const [viewedIds, setViewedIds] = useState(new Set());
 
 //   const navigate = useNavigate();
-//   const username = userRole.charAt(0).toUpperCase() + userRole.slice(1);
 
-//   const handleLogout = () => {
-//     localStorage.removeItem('token');
-//     localStorage.removeItem('user');
-//     setShowDropdown(false);
-//     navigate('/login', { replace: true });
+//   const isAdmin = userRole === "admin";
+//   const isParent = userRole === "parent";
+
+//   /* Fetch unread count */
+//   const fetchUnreadCount = async () => {
+//     try {
+//       const res = await api.get('/api/notifications/unread-count');
+//       setUnreadCount(res.data.unread || 0);
+//     } catch (err) {
+//       console.error(err);
+//     }
 //   };
 
-//   const toggleNotifications = () => {
-//     setShowNotifications(!showNotifications);
+//   useEffect(() => {
+//     fetchUnreadCount();
+//   }, []);
+
+//   useEffect(() => {
+//     if(showNotifications){
+//       api.get('/api/notifications').then(res=>{
+//         setNotifications(res.data.notifications || []);
+//       });
+//     }
+//   }, [showNotifications]);
+
+//   /* Role-based navigation */
+//   const handleNotificationClick = async (notif) => {
+
+//     setViewedIds(prev => new Set(prev).add(notif.id));
+
+//     setShowNotifications(false);
+
+//     await api.patch(`/api/notifications/${notif.id}/read`);
+
+//     if(isAdmin){
+//       navigate(`/admin/announcements/${notif.id}`);
+//     }
+
+//     if(isParent){
+//       navigate(`/parent/announcement/${notif.id}`);
+//     }
+
+//     fetchUnreadCount();
+//   };
+
+//   const handleSoftDelete = async (e,id)=>{
+//     e.stopPropagation();
+
+//     if(!window.confirm("Hide this announcement from your view?")) return;
+
+//     await api.delete(`/api/notifications/soft/${id}`);
+
+//     setNotifications(prev => prev.filter(n=>n.id!==id));
+
+//     fetchUnreadCount();
+//   };
+
+//   const handleLogout = ()=>{
+//     localStorage.removeItem("token");
+//     localStorage.removeItem("user");
+//     navigate("/login");
 //   };
 
 //   return (
 //     <>
 //       <TopbarContainer>
 //         <RightSection>
-//           <ThemeToggleButton />
 
-//           {/* Bell Icon with Badge */}
-//           <IconButton
-//             onClick={toggleNotifications}
-//             whileHover={{ scale: 1.1 }}
-//             whileTap={{ scale: 0.95 }}
-//           >
-//             <FaBell size={20} />
-//             {notifications.length > 0 && (
-//               <Badge
-//                 initial={{ scale: 0 }}
-//                 animate={{ scale: 1 }}
-//                 transition={{ type: 'spring', stiffness: 500 }}
-//               >
-//                 {notifications.length}
-//               </Badge>
-//             )}
+//           <ThemeToggleButton/>
+
+//           <IconButton onClick={()=>setShowNotifications(true)}>
+//             <FaBell size={20}/>
+//             {unreadCount>0 && <Badge>{unreadCount}</Badge>}
 //           </IconButton>
 
-//           {/* User Profile Dropdown */}
 //           <UserMenu>
-//             <UserButton
-//               onClick={() => setShowDropdown(!showDropdown)}
-//               whileHover={{ scale: 1.02 }}
-//             >
-//               <FaUserCircle size={28} />
-//               <span>{username}</span>
-//             </UserButton>
+//             <IconButton onClick={()=>setShowDropdown(!showDropdown)}>
+//               <FaUserCircle size={24}/>
+//             </IconButton>
 
 //             <AnimatePresence>
 //               {showDropdown && (
 //                 <DropdownMenu
-//                   initial={{ opacity: 0, y: -10 }}
-//                   animate={{ opacity: 1, y: 0 }}
-//                   exit={{ opacity: 0, y: -10 }}
-//                   transition={{ duration: 0.2 }}
+//                   initial={{opacity:0,y:-10}}
+//                   animate={{opacity:1,y:0}}
+//                   exit={{opacity:0,y:-10}}
 //                 >
-//                   <DropdownItem
-//                     onClick={handleLogout}
-//                     whileHover={{ x: 4 }}
-//                   >
-//                     <FaSignOutAlt />
-//                     Logout
+//                   <DropdownItem onClick={handleLogout}>
+//                     <FaSignOutAlt/> Logout
 //                   </DropdownItem>
 //                 </DropdownMenu>
 //               )}
 //             </AnimatePresence>
 //           </UserMenu>
+
 //         </RightSection>
 //       </TopbarContainer>
 
-//       {/* Notification Panel (Slide from Right) */}
+//       {/* Notification Panel */}
 //       <AnimatePresence>
 //         {showNotifications && (
 //           <>
-//             {/* Overlay */}
-//             <motion.div
-//               initial={{ opacity: 0 }}
-//               animate={{ opacity: 1 }}
-//               exit={{ opacity: 0 }}
-//               onClick={toggleNotifications}
-//               style={{
-//                 position: 'fixed',
-//                 top: 0,
-//                 left: 0,
-//                 width: '100%',
-//                 height: '100%',
-//                 background: 'rgba(0, 0, 0, 0.4)',
-//                 backdropFilter: 'blur(4px)',
-//                 zIndex: 1199,
-//               }}
+//             <BlurOverlay
+//               initial={{opacity:0}}
+//               animate={{opacity:1}}
+//               exit={{opacity:0}}
+//               onClick={()=>setShowNotifications(false)}
 //             />
 
 //             <NotificationPanel
-//               initial={{ x: 400 }}
-//               animate={{ x: 0 }}
-//               exit={{ x: 400 }}
-//               transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+//               initial={{x:400}}
+//               animate={{x:0}}
+//               exit={{x:400}}
 //             >
 //               <PanelHeader>
-//                 <PanelTitle>Notifications</PanelTitle>
-//                 <ClosePanelButton onClick={toggleNotifications}>
-//                   <FaTimes size={18} />
-//                 </ClosePanelButton>
+//                 <h3>Notifications</h3>
+
+//                 <IconButton onClick={()=>setShowNotifications(false)}>
+//                   <FaTimes/>
+//                 </IconButton>
 //               </PanelHeader>
 
-//               {notifications.length > 0 ? (
-//                 notifications.map((notif) => (
-//                   <NotificationItem key={notif.id}>
-//                     <NotificationIcon type={notif.type}>
-//                       <FaBell />
-//                     </NotificationIcon>
-//                     <NotificationContent>
-//                       <h4>{notif.title}</h4>
-//                       <p>{notif.message}</p>
-//                       <small>{notif.time}</small>
-//                     </NotificationContent>
-//                   </NotificationItem>
-//                 ))
+//               {notifications.length===0 ? (
+//                 <p>No notifications</p>
 //               ) : (
-//                 <p style={{ textAlign: 'center', color: '#94a3b8', marginTop: '40px' }}>
-//                   No new notifications
-//                 </p>
+//                 notifications.map(notif=>(
+//                   <NotificationListItem
+//                     key={notif.id}
+//                     unread={!notif.is_read}
+//                     viewed={viewedIds.has(notif.id)}
+//                     onClick={()=>handleNotificationClick(notif)}
+//                   >
+//                     <div className="header">
+//                       <div className="title">
+//                         {notif.title}
+//                         {!notif.is_read && <span className="unread-dot"/>}
+//                       </div>
+
+//                       <div className="actions">
+//                         <IconButton
+//                           onClick={(e)=>handleSoftDelete(e,notif.id)}
+//                         >
+//                           <FaTrash size={14} color="#f59e0b"/>
+//                         </IconButton>
+//                       </div>
+//                     </div>
+
+//                     <div className="time">
+//                       {new Date(notif.created_at).toLocaleString()}
+//                     </div>
+//                   </NotificationListItem>
+//                 ))
 //               )}
+
 //             </NotificationPanel>
 //           </>
 //         )}
@@ -470,267 +369,280 @@
 //   );
 // };
 
-// export default Topbar; 
+// export default Topbar;
 
 
 
 
-import React, { useState } from 'react';
-import styled from 'styled-components';
-import { FaBell, FaUserCircle, FaSignOutAlt, FaTimes } from 'react-icons/fa';
-import { motion, AnimatePresence } from 'framer-motion';
-import { useNavigate } from 'react-router-dom';
-import ThemeToggleButton from '../Global/ThemeToggleButton';
+import React, { useEffect, useState } from "react";
+import styled from "styled-components";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  FaBell,
+  FaUserCircle,
+  FaSignOutAlt,
+  FaTimes,
+  FaTrash
+} from "react-icons/fa";
+import { useNavigate } from "react-router-dom";
+import ThemeToggleButton from "../Global/ThemeToggleButton";
+import api from "../../api/api";
 
-// --- Styled Components ---
+/* ───────────────────────────────────────────── */
 
 const TopbarContainer = styled.header`
   position: sticky;
   top: 0;
-  left: 0;
   width: 100%;
   height: 70px;
   background: ${({ theme }) => theme.background};
-  color: ${({ theme }) => theme.text};
-  backdrop-filter: blur(12px);
   border-bottom: 1px solid ${({ theme }) => theme.border};
   display: flex;
   justify-content: flex-end;
   align-items: center;
   padding: 0 24px;
-  z-index: 990;
-  box-shadow: ${({ theme }) => theme.shadow};
-  transition: all 0.3s ease;
+  z-index: 1000;
 `;
 
 const RightSection = styled.div`
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 18px;
 `;
 
 const IconButton = styled(motion.button)`
   position: relative;
   background: none;
   border: none;
-  color: ${({ theme }) => theme.icon};
+  color: #2563eb;
   cursor: pointer;
-  padding: 8px;
+  padding: 16px;
   border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.2s ease;
 
-  &:hover {
-    background: ${({ theme }) => theme.hoverBg};
-    color: #6366f1;
+  &:hover{
+    background: rgba(37,99,235,0.12);
   }
 `;
 
-const Badge = styled(motion.span)`
-  position: absolute;
-  top: 4px;
-  right: 4px;
-  background: #ef4444;
-  color: white;
-  font-size: 10px;
-  font-weight: 600;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 2px solid white;
+const Badge = styled.span`
+  position:absolute;
+  top:2px;
+  right:2px;
+  background:#ef4444;
+  color:white;
+  font-size:10px;
+  font-weight:700;
+  min-width:18px;
+  height:18px;
+  border-radius:50%;
+  display:flex;
+  justify-content:center;
+  align-items:center;
 `;
 
 const UserMenu = styled.div`
   position: relative;
 `;
 
-const UserButton = styled(motion.button)`
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  background: none;
-  border: none;
-  color: ${({ theme }) => theme.text};
-  font-weight: 500;
-  cursor: pointer;
-  padding: 8px 12px;
-  border-radius: 12px;
-  transition: all 0.2s ease;
-
-  &:hover {
-    background: ${({ theme }) => theme.hoverBg};
-  }
-
-  span {
-    @media (max-width: 576px) {
-      display: none;
-    }
-  }
-`;
-
 const DropdownMenu = styled(motion.div)`
-  position: absolute;
-  top: 60px;
-  right: 0;
-  width: 200px;
-  background: ${({ theme }) => theme.background};
-  border-radius: 16px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-  overflow: hidden;
-  z-index: 1000;
-  border: 1px solid ${({ theme }) => theme.border};
-  transition: all 0.3s ease;
+  position:absolute;
+  top:50px;
+  right:0;
+  width:180px;
+  background:${({theme})=>theme.background};
+  border-radius:12px;
+  border:1px solid ${({theme})=>theme.border};
+  box-shadow:0 10px 25px rgba(0,0,0,0.2);
+  overflow:hidden;
 `;
 
-const DropdownItem = styled(motion.button)`
-  width: 100%;
-  padding: 12px 16px;
-  background: none;
-  border: none;
-  text-align: left;
-  color: ${({ theme }) => theme.text};
-  font-weight: 500;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  cursor: pointer;
-  transition: all 0.2s ease;
+const DropdownItem = styled.button`
+  width:100%;
+  padding:12px 16px;
+  border:none;
+  background:none;
+  display:flex;
+  gap:10px;
+  cursor:pointer;
+  color:${({theme})=>theme.text};
 
-  &:hover {
-    background: ${({ theme }) => theme.hoverBg};
-    color: #6366f1;
+  &:hover{
+    background:${({theme})=>theme.hoverBg};
   }
+`;
 
-  &:not(:last-child) {
-    border-bottom: 1px solid ${({ theme }) => theme.border};
-  }
-
-  svg {
-    font-size: 18px;
-  }
+const BlurOverlay = styled(motion.div)`
+  position: fixed;
+  inset:0;
+  backdrop-filter: blur(6px);
+  background: rgba(0,0,0,0.35);
+  z-index:1100;
 `;
 
 const NotificationPanel = styled(motion.div)`
   position: fixed;
-  top: 0;
-  right: 0;
-  width: 380px;
-  height: 100vh;
-  background: ${({ theme }) => theme.background};
-  color: ${({ theme }) => theme.text};
-  box-shadow: -8px 0 30px rgba(0, 0, 0, 0.2);
-  z-index: 1200;
-  padding: 24px;
-  overflow-y: auto;
-  transition: all 0.3s ease;
+  top:0;
+  right:0;
+  width:380px;
+  height:100vh;
+  background:${({theme})=>theme.background};
+  box-shadow:-8px 0 30px rgba(0,0,0,0.3);
+  z-index:1200;
+  padding:24px;
+  overflow-y:auto;
 
-  @media (max-width: 480px) {
-    width: 100%;
+  @media(max-width:480px){
+    width:100%;
   }
 `;
 
 const PanelHeader = styled.div`
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid ${({ theme }) => theme.border};
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:20px;
 `;
 
-const PanelTitle = styled.h3`
-  font-size: 20px;
-  font-weight: 600;
-`;
+const NotificationListItem = styled.div`
+  padding:14px;
+  border-radius:12px;
+  margin-bottom:12px;
+  cursor:pointer;
 
-const ClosePanelButton = styled.button`
-  background: none;
-  border: none;
-  color: ${({ theme }) => theme.icon};
-  cursor: pointer;
-  padding: 8px;
-  border-radius: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  background:${({unread,viewed})=>
+    unread && !viewed
+      ? "rgba(239,68,68,0.25)"
+      : viewed
+      ? "rgba(234,179,8,0.3)"
+      : "transparent"
+  };
 
-  &:hover {
-    background: ${({ theme }) => theme.hoverBg};
+  border:1px solid rgba(0,0,0,0.1);
+
+  .title{
+    font-weight:700;
+  }
+
+  .time{
+    font-size:0.8rem;
+    background:rgba(0,0,0,0.6);
+    color:white;
+    padding:4px 8px;
+    border-radius:6px;
+    display:inline-block;
+    margin-top:6px;
   }
 `;
 
-// --- Main Component ---
+/* ───────────────────────────────────────────── */
+
 const Topbar = ({ userRole }) => {
-  const [showDropdown, setShowDropdown] = useState(false);
-  const [showNotifications, setShowNotifications] = useState(false);
-  const [notifications] = useState([
-    { id: 1, title: 'New Student Enrolled', message: 'John Doe joined Grade 7A', time: '2 min ago', type: 'success' },
-    { id: 2, title: 'Fee Payment Due', message: 'Reminder: Pay by 10th Nov', time: '1 hour ago', type: 'warning' },
-    { id: 3, title: 'Teacher Meeting', message: 'Staff meeting at 3 PM today', time: '3 hours ago', type: 'info' },
-  ]);
+
+  const [showNotifications,setShowNotifications] = useState(false);
+  const [showDropdown,setShowDropdown] = useState(false);
+  const [notifications,setNotifications] = useState([]);
+  const [unreadCount,setUnreadCount] = useState(0);
+  const [viewedIds,setViewedIds] = useState(new Set());
 
   const navigate = useNavigate();
-  const username = userRole.charAt(0).toUpperCase() + userRole.slice(1);
 
-  const handleLogout = () => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
-    setShowDropdown(false);
-    navigate('/login', { replace: true });
+  const isAdmin = userRole === "admin";
+  const isParent = userRole === "parent";
+  const isTeacher = userRole === "teacher";
+
+  /* Unread Count */
+  const fetchUnreadCount = async()=>{
+    try{
+      const res = await api.get("/api/notifications/unread-count");
+      setUnreadCount(res.data.unread || 0);
+    }catch(err){
+      console.error(err);
+    }
   };
 
-  return (
+  useEffect(()=>{
+    fetchUnreadCount();
+  },[]);
+
+  useEffect(()=>{
+    if(showNotifications){
+      api.get("/api/notifications").then(res=>{
+        setNotifications(res.data.notifications || []);
+      });
+    }
+  },[showNotifications]);
+
+  /* Role Routing */
+  const handleNotificationClick = async(notif)=>{
+
+    setViewedIds(prev=>new Set(prev).add(notif.id));
+    setShowNotifications(false);
+
+    await api.patch(`/api/notifications/${notif.id}/read`);
+
+    if(isAdmin){
+      navigate(`/admin/announcements/${notif.id}`);
+    }
+    else if(isParent){
+      navigate(`/parent/announcement/${notif.id}`);
+    }
+    else if(isTeacher){
+      navigate(`/teacher/announcement/${notif.id}`);
+    }
+
+    fetchUnreadCount();
+  };
+
+  const handleSoftDelete = async(e,id)=>{
+    e.stopPropagation();
+
+    if(!window.confirm("Hide this announcement?")) return;
+
+    await api.delete(`/api/notifications/soft/${id}`);
+
+    setNotifications(prev=>prev.filter(n=>n.id!==id));
+
+    fetchUnreadCount();
+  };
+
+  const handleLogout = ()=>{
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    navigate("/login");
+  };
+
+  return(
     <>
       <TopbarContainer>
         <RightSection>
-          <ThemeToggleButton />
-          <IconButton
-            onClick={() => setShowNotifications(!showNotifications)}
-            whileHover={{ scale: 1.1 }}
-            whileTap={{ scale: 0.95 }}
-          >
-            <FaBell size={20} />
-            {notifications.length > 0 && (
-              <Badge
-                initial={{ scale: 0 }}
-                animate={{ scale: 1 }}
-                transition={{ type: 'spring', stiffness: 500 }}
-              >
-                {notifications.length}
-              </Badge>
-            )}
+
+          <ThemeToggleButton/>
+
+          <IconButton onClick={()=>setShowNotifications(true)}>
+            <FaBell size={20}/>
+            {unreadCount>0 && <Badge>{unreadCount}</Badge>}
           </IconButton>
 
           <UserMenu>
-            <UserButton
-              onClick={() => setShowDropdown(!showDropdown)}
-              whileHover={{ scale: 1.02 }}
-            >
-              <FaUserCircle size={28} />
-              <span>{username}</span>
-            </UserButton>
+            <IconButton onClick={()=>setShowDropdown(!showDropdown)}>
+              <FaUserCircle size={24}/>
+            </IconButton>
 
             <AnimatePresence>
               {showDropdown && (
                 <DropdownMenu
-                  initial={{ opacity: 0, y: -10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  transition={{ duration: 0.2 }}
+                  initial={{opacity:0,y:-10}}
+                  animate={{opacity:1,y:0}}
+                  exit={{opacity:0,y:-10}}
                 >
-                  <DropdownItem onClick={handleLogout} whileHover={{ x: 4 }}>
-                    <FaSignOutAlt />
-                    Logout
+                  <DropdownItem onClick={handleLogout}>
+                    <FaSignOutAlt/> Logout
                   </DropdownItem>
                 </DropdownMenu>
               )}
             </AnimatePresence>
           </UserMenu>
+
         </RightSection>
       </TopbarContainer>
 
@@ -738,53 +650,55 @@ const Topbar = ({ userRole }) => {
       <AnimatePresence>
         {showNotifications && (
           <>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setShowNotifications(false)}
-              style={{
-                position: 'fixed',
-                top: 0,
-                left: 0,
-                width: '100%',
-                height: '100%',
-                background: 'rgba(0, 0, 0, 0.4)',
-                backdropFilter: 'blur(4px)',
-                zIndex: 1199,
-              }}
+            <BlurOverlay
+              initial={{opacity:0}}
+              animate={{opacity:1}}
+              exit={{opacity:0}}
+              onClick={()=>setShowNotifications(false)}
             />
 
             <NotificationPanel
-              initial={{ x: 400 }}
-              animate={{ x: 0 }}
-              exit={{ x: 400 }}
-              transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+              initial={{x:400}}
+              animate={{x:0}}
+              exit={{x:400}}
             >
               <PanelHeader>
-                <PanelTitle>Notifications</PanelTitle>
-                <ClosePanelButton onClick={() => setShowNotifications(false)}>
-                  <FaTimes size={18} />
-                </ClosePanelButton>
+                <h3>Notifications</h3>
+
+                <IconButton onClick={()=>setShowNotifications(false)}>
+                  <FaTimes/>
+                </IconButton>
               </PanelHeader>
 
-              {notifications.length > 0 ? (
-                notifications.map((notif) => (
-                  <div key={notif.id} style={{ borderBottom: '1px solid #e2e8f0', padding: '14px 0' }}>
-                    <strong>{notif.title}</strong>
-                    <p style={{ margin: '4px 0' }}>{notif.message}</p>
-                    <small>{notif.time}</small>
+              {notifications.map(notif=>(
+                <NotificationListItem
+                  key={notif.id}
+                  unread={!notif.is_read}
+                  viewed={viewedIds.has(notif.id)}
+                  onClick={()=>handleNotificationClick(notif)}
+                >
+                  <div className="title">
+                    {notif.title}
                   </div>
-                ))
-              ) : (
-                <p style={{ textAlign: 'center', color: '#94a3b8', marginTop: '40px' }}>
-                  No new notifications
-                </p>
-              )}
+
+                  <div className="time">
+                    {new Date(notif.created_at).toLocaleString()}
+                  </div>
+
+                  <IconButton
+                    onClick={(e)=>handleSoftDelete(e,notif.id)}
+                  >
+                    <FaTrash size={14} color="#f59e0b"/>
+                  </IconButton>
+
+                </NotificationListItem>
+              ))}
+
             </NotificationPanel>
           </>
         )}
       </AnimatePresence>
+
     </>
   );
 };

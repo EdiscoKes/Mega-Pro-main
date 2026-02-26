@@ -2,7 +2,9 @@
 
 
 import pool from '../config/db.js';
-
+// const sendNotification = require('../utils/sendNotification');
+import { sendNotification } from '../utils/sendNotification.js';
+// const sendNotification = require('../utils/sendNotification');
 // ------------------------------
 // Add / Move Student to a Class
 // ------------------------------
@@ -122,6 +124,37 @@ export const recordAttendance = async (req, res) => {
     console.error('❌ Error recording attendance:', err);
     res.status(500).json({ error: 'Server error' });
   }
+
+
+
+
+  for (const rec of records) {
+  const status = normalizeStatus(rec.status);
+
+  // Only notify on important changes
+  if (status === 'Absent' || status === 'Late') {
+    // Get student's parent_id
+    const student = await pool.query(
+      'SELECT parent_id, first_name, last_name FROM students WHERE id = $1',
+      [rec.studentId]
+    );
+
+    const parentId = student.rows[0]?.parent_id;
+    const childName = `${student.rows[0]?.first_name || 'Your child'} ${student.rows[0]?.last_name || ''}`.trim();
+
+    if (parentId) {
+      await sendNotification({
+        title: `Attendance Alert: ${childName}`,
+        message: `${status} on ${attendanceDate}. Please check details in the app.`,
+        type: 'attendance',
+        target_user_id: parentId,
+        created_by: teacherId,
+        priority: status === 'Absent' ? 'high' : 'normal',
+        metadata: { studentId: rec.studentId, date: attendanceDate, status }
+      });
+    }
+  }
+}
 };
 
 
@@ -218,3 +251,6 @@ export const getStudentAttendanceHistory = async (req, res) => {
     res.status(500).json({ error: 'Failed to fetch history' });
   }
 };
+
+
+

@@ -1,12 +1,42 @@
+
+
+
+
+
 const express = require('express');
 const router = express.Router();
-const notificationController = require('../controllers/notificationController');
-const { protect } = require('../middleware/authMiddleware');
+const {
+  createNotification,
+  getNotifications,
+  getUnreadCount,           // ← new unread count
+  getNotificationById,
+  updateNotification,
+  deleteNotification,        // hard delete
+  softDeleteNotification,
+  markAsRead
+} = require('../controllers/notificationController');
+const { protect, restrictTo } = require('../middleware/authMiddleware');
 
-// Get all notifications for logged-in user
-router.get('/', protect, notificationController.getNotifications);
+// ────────────────────────────────────────────────
+// Specific routes first (prevent overlap)
+router.get('/unread-count', protect, getUnreadCount);          // specific before :id
 
-// Mark one as read
-router.patch('/:id/read', protect, notificationController.markAsRead);
+// ────────────────────────────────────────────────
+// Public / authenticated
+router.get('/', protect, getNotifications);                    // list
+router.patch('/:id/read', protect, markAsRead);                // mark read
+
+// ────────────────────────────────────────────────
+// Single notification by ID (after specific routes)
+router.get('/:id', protect, getNotificationById);              // single detail
+
+// ────────────────────────────────────────────────
+// Admin-only management
+router.post('/', protect, restrictTo('admin'), createNotification);
+router.put('/:id', protect, restrictTo('admin'), updateNotification);
+router.delete('/:id', protect, restrictTo('admin'), deleteNotification); // hard delete
+
+// Soft delete (any authenticated user)
+router.delete('/soft/:id', protect, softDeleteNotification);
 
 module.exports = router;
