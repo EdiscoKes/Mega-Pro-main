@@ -98,17 +98,6 @@ export const AuthProvider = ({ children }) => {
     verifySession();
   }, []);
 
-  // const login = async (email, password_hash) => {
-  //   try {
-  //     const res = await api.post("/api/users/login", { email, password_hash }, { withCredentials: true });
-  //     setUser(res.data.user); // cookie is set by backend
-  //     navigate(`/${user.role}/dashboard`, { replace: true });
-  //   } catch (err) {
-  //     console.error("Login failed:", err?.response?.data || err);
-  //     throw err;
-  //   }
-  // };
-
 const login = async (email, password_hash) => {
   try {
     const res = await api.post("/api/users/login", { email, password_hash }, { withCredentials: true });

@@ -3,55 +3,435 @@
 
 // controllers/notificationController.js
 const pool = require('../config/db');
+const { sendEmail } = require("../utils/emailservice");
+const { sendPushNotification } = require("../utils/pushService");
+// ../services/emailService
 
+
+
+// controllers/notificationController.js ans added the eamil notification function to it 
+
+// exports.createNotification = async (req, res) => {
+//   try {
+//     if (req.user.role !== 'admin') {
+//       return res.status(403).json({ message: "Only administrators can create notifications" });
+//     }
+
+//     const createdBy = req.user.id;
+//     let { 
+//       title, 
+//       message, 
+//       type = 'announcement',
+//       target_role = 'all',
+//       target_user_id = null,       // default to null
+//       priority = 'normal'
+//     } = req.body;
+
+//     // Fix: If frontend sends empty string for target_user_id, treat as null
+//     if (target_user_id === '') {
+//       target_user_id = null;
+//     }
+
+//     if (!title || !message) {
+//       return res.status(400).json({ message: "Title and message are required" });
+//     }
+
+//     // Optional: Validate UUID if provided
+//     if (target_user_id && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(target_user_id)) {
+//       return res.status(400).json({ message: "Invalid target_user_id format (must be valid UUID)" });
+//     }
+
+//     const result = await pool.query(
+//       `INSERT INTO notifications 
+//        (title, message, type, target_role, target_user_id, created_by, priority)
+//        VALUES ($1, $2, $3, $4, $5, $6, $7)
+//        RETURNING id, title, message, type, target_role, target_user_id, created_by, priority, created_at`,
+//       [title, message, type, target_role, target_user_id, createdBy, priority]
+//     );
+
+//     res.status(201).json({
+//       message: "Notification created successfully",
+//       notification: result.rows[0]
+//     });
+//   } catch (err) {
+//     console.error("Create notification error:", err);
+//     res.status(500).json({ message: err.message || "Server error" });
+//   }
+// };
+
+// exports.createNotification = async (req, res) => {
+//   try {
+//     if (req.user.role !== 'admin') {
+//       return res.status(403).json({ message: "Only administrators can create notifications" });
+//     }
+
+//     const createdBy = req.user.id;
+
+//     let { 
+//       title, 
+//       message, 
+//       type = 'announcement',
+//       target_role = 'all',
+//       target_user_id = null,
+//       priority = 'normal'
+//     } = req.body;
+
+//     if (target_user_id === '') {
+//       target_user_id = null;
+//     }
+
+//     if (!title || !message) {
+//       return res.status(400).json({ message: "Title and message are required" });
+//     }
+
+//     // 1️⃣ Save notification first
+//     const result = await pool.query(
+//       `INSERT INTO notifications 
+//        (title, message, type, target_role, target_user_id, created_by, priority)
+//        VALUES ($1, $2, $3, $4, $5, $6, $7)
+//        RETURNING *`,
+//       [title, message, type, target_role, target_user_id, createdBy, priority]
+//     );
+
+//     const notification = result.rows[0];
+
+//     // 2️⃣ Get target users
+//     let usersQuery;
+//     let usersParams;
+
+//     if (target_user_id) {
+//       usersQuery = `SELECT id, email FROM users WHERE id = $1`;
+//       usersParams = [target_user_id];
+//     } else if (target_role !== 'all') {
+//       usersQuery = `SELECT id, email FROM users WHERE role = $1`;
+//       usersParams = [target_role];
+//     } else {
+//       usersQuery = `SELECT id, email FROM users`;
+//       usersParams = [];
+//     }
+
+//     const usersResult = await pool.query(usersQuery, usersParams);
+
+//     // 3️⃣ Send emails (non-blocking)
+//     const emailPromises = usersResult.rows.map(user =>
+//       sendEmail(
+//         user.email,
+//         title,
+//         `
+//         <h2>${title}</h2>
+//         <p>${message}</p>
+//         <hr/>
+//         <small>This is an automated notification.</small>
+//         `
+//       ).catch(err => {
+//         console.error("Email failed for:", user.email, err.message);
+//       })
+//     );
+
+//     // Fire emails in parallel (better performance)
+//     await Promise.all(emailPromises);
+
+//     res.status(201).json({
+//       message: "Notification created and emails sent successfully",
+//       notification
+//     });
+
+//   } catch (err) {
+//     console.error("Create notification error:", err);
+//     res.status(500).json({ message: err.message || "Server error" });
+//   }
+// };
+
+
+// exports.createNotification = async (req, res) => {
+//   try {
+//     if (req.user.role !== "admin") {
+//       return res.status(403).json({ message: "Only administrators can create notifications" });
+//     }
+
+//     const createdBy = req.user.id;
+
+//     let {
+//       title,
+//       message,
+//       type = "announcement",
+//       target_role = "all",
+//       target_user_id = null,
+//       priority = "normal",
+//     } = req.body;
+
+//     if (target_user_id === "") {
+//       target_user_id = null;
+//     }
+
+//     if (!title || !message) {
+//       return res.status(400).json({ message: "Title and message are required" });
+//     }
+
+//     // 1️⃣ Save notification
+//     const result = await pool.query(
+//       `INSERT INTO notifications 
+//        (title, message, type, target_role, target_user_id, created_by, priority)
+//        VALUES ($1, $2, $3, $4, $5, $6, $7)
+//        RETURNING *`,
+//       [title, message, type, target_role, target_user_id, createdBy, priority]
+//     );
+
+//     const notification = result.rows[0];
+
+//     // 2️⃣ Get target users
+//     let usersQuery;
+//     let usersParams;
+
+//     if (target_user_id) {
+//       usersQuery = `SELECT id, email FROM users WHERE id = $1`;
+//       usersParams = [target_user_id];
+//     } else if (target_role !== "all") {
+//       usersQuery = `SELECT id, email FROM users WHERE role = $1`;
+//       usersParams = [target_role];
+//     } else {
+//       usersQuery = `SELECT id, email FROM users`;
+//       usersParams = [];
+//     }
+
+//     const usersResult = await pool.query(usersQuery, usersParams);
+//     const users = usersResult.rows;
+
+//     // 3️⃣ Send Emails (parallel)
+//     const emailPromises = users.map((user) =>
+//       sendEmail(
+//         user.email,
+//         title,
+//         `
+//         <h2>${title}</h2>
+//         <p>${message}</p>
+//         <hr/>
+//         <small>This is an automated notification.</small>
+//         `
+//       ).catch((err) => {
+//         console.error("Email failed for:", user.email, err.message);
+//       })
+//     );
+
+//     // 4️⃣ Get FCM tokens from DB
+//     const userIds = users.map((u) => u.id);
+
+//     const tokensResult = await pool.query(
+//       `SELECT fcm_token FROM user_devices WHERE user_id = ANY($1::int[])`,
+//       [userIds]
+//     );
+
+//     const tokens = tokensResult.rows.map((row) => row.fcm_token);
+
+//     // 5️⃣ Send Push Notifications
+//     await sendPushNotification(tokens, title, message);
+
+//     // 6️⃣ Wait for emails
+//     await Promise.all(emailPromises);
+
+//     res.status(201).json({
+//       message: "Notification created, emails & push notifications sent",
+//       notification,
+//     });
+
+//   } catch (err) {
+//     console.error("Create notification error:", err);
+//     res.status(500).json({ message: err.message || "Server error" });
+//   }
+// };
 
 
 // controllers/notificationController.js
+
 exports.createNotification = async (req, res) => {
   try {
-    if (req.user.role !== 'admin') {
-      return res.status(403).json({ message: "Only administrators can create notifications" });
+
+    // ✅ Only admins can create notifications
+    if (req.user.role !== "admin") {
+      return res.status(403).json({
+        message: "Only administrators can create notifications"
+      });
     }
 
     const createdBy = req.user.id;
-    let { 
-      title, 
-      message, 
-      type = 'announcement',
-      target_role = 'all',
-      target_user_id = null,       // default to null
-      priority = 'normal'
+
+    let {
+      title,
+      message,
+      type = "announcement",
+      target_role = "all",
+      target_user_id = null,
+      priority = "normal"
     } = req.body;
 
-    // Fix: If frontend sends empty string for target_user_id, treat as null
-    if (target_user_id === '') {
+    // ✅ Handle empty user selection from frontend
+    if (target_user_id === "") {
       target_user_id = null;
     }
 
+    // ✅ Validation
     if (!title || !message) {
-      return res.status(400).json({ message: "Title and message are required" });
+      return res.status(400).json({
+        message: "Title and message are required"
+      });
     }
 
-    // Optional: Validate UUID if provided
-    if (target_user_id && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(target_user_id)) {
-      return res.status(400).json({ message: "Invalid target_user_id format (must be valid UUID)" });
-    }
+    // =====================================================
+    // ✅ 1. Save Notification to Database
+    // =====================================================
 
     const result = await pool.query(
-      `INSERT INTO notifications 
-       (title, message, type, target_role, target_user_id, created_by, priority)
-       VALUES ($1, $2, $3, $4, $5, $6, $7)
-       RETURNING id, title, message, type, target_role, target_user_id, created_by, priority, created_at`,
+      `
+      INSERT INTO notifications 
+      (title, message, type, target_role, target_user_id, created_by, priority)
+      VALUES ($1,$2,$3,$4,$5,$6,$7)
+      RETURNING *
+      `,
       [title, message, type, target_role, target_user_id, createdBy, priority]
     );
 
+    const notification = result.rows[0];
+
+    // =====================================================
+    // ✅ 2. Get Target Users
+    // =====================================================
+
+    let usersQuery;
+    let usersParams = [];
+
+    if (target_user_id) {
+      usersQuery = `
+        SELECT id, email 
+        FROM users 
+        WHERE id = $1
+      `;
+      usersParams = [target_user_id];
+
+    } else if (target_role !== "all") {
+      usersQuery = `
+        SELECT id, email 
+        FROM users 
+        WHERE role = $1
+      `;
+      usersParams = [target_role];
+
+    } else {
+      usersQuery = `
+        SELECT id, email 
+        FROM users
+      `;
+    }
+
+    const usersResult = await pool.query(usersQuery, usersParams);
+    const users = usersResult.rows;
+
+    // =====================================================
+    // ✅ If no users found
+    // =====================================================
+
+    if (!users.length) {
+      return res.status(200).json({
+        message: "Notification saved but no users were targeted",
+        notification
+      });
+    }
+
+    // =====================================================
+    // ✅ 3. Send Emails (Brevo)
+    // =====================================================
+
+    const emailPromises = users.map(user =>
+      sendEmail(
+        user.email,
+        title,
+        `
+        <h2>${title}</h2>
+        <p>${message}</p>
+        <hr/>
+        <small>This is an automated notification</small>
+        `
+      ).catch(err => {
+        console.error("Email failed:", user.email, err.message);
+      })
+    );
+
+    // =====================================================
+    // ✅ 4. Get Push Tokens (IMPORTANT FIX ⭐ UUID SAFE)
+    // =====================================================
+
+    // const userIds = users.map(u => u.id);
+
+    // const tokensResult = await pool.query(
+    //   `
+    //   SELECT fcm_token 
+    //   FROM user_devices 
+    //   WHERE user_id = ANY($1)
+    //   `,
+    //   [userIds]
+    // );
+
+    // const tokens = tokensResult.rows.map(r => r.fcm_token);
+
+    // // =====================================================
+    // // ✅ 5. Send Push Notifications (Firebase)
+    // // =====================================================
+
+    // if (tokens.length > 0) {
+    //   await sendPushNotification(tokens, title, message);
+    // }
+    /////////////////////////////////////////////////////////////////////////////////////////////////
+    ////////////////////here 
+    // =====================================================
+// ✅ Get User IDs
+// =====================================================
+
+const userIds = users.map(u => u.id);
+
+// =====================================================
+// ✅ Get Push Tokens (UUID SAFE)
+// =====================================================
+
+const tokensResult = await pool.query(
+  `
+  SELECT DISTINCT fcm_token
+  FROM user_devices
+  WHERE user_id = ANY($1)
+  `,
+  [userIds]
+);
+
+// Remove duplicate tokens
+const tokens = [...new Set(
+  tokensResult.rows.map(r => r.fcm_token)
+)];
+
+// =====================================================
+// ✅ Send Push Notifications
+// =====================================================
+
+if (tokens.length === 0) {
+  console.log("No push tokens found");
+} else {
+  await sendPushNotification(tokens, title, message);
+}
+
+    // =====================================================
+    // ✅ 6. Wait for Emails
+    // =====================================================
+
+    await Promise.all(emailPromises);
+
     res.status(201).json({
-      message: "Notification created successfully",
-      notification: result.rows[0]
+      message: "Notification sent successfully",
+      notification
     });
+
   } catch (err) {
     console.error("Create notification error:", err);
-    res.status(500).json({ message: err.message || "Server error" });
+
+    res.status(500).json({
+      message: err.message || "Server error"
+    });
   }
 };
 
@@ -303,3 +683,24 @@ exports.getUnreadCount = async (req, res) => {
 // smtp = xsmtpsib-6f8d6508d0e9ed481fa67027329e1c2be120c237ee11a14f595f4c77d918f872-le9TJARsHHNzqBN0
 // apiKey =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
 // MCP = eyJhcGlfa2V5IjoieGtleXNpYi02ZjhkNjUwOGQwZTllZDQ4MWZhNjcwMjczMjllMWMyYmUxMjBjMjM3ZWUxMWExNGY1OTVmNGM3N2Q5MThmODcyLURMUUt0Y0IxSUhYeERzZEcifQ==
+
+
+
+exports.saveDeviceToken = async (req, res) => {
+  try {
+    const userId = req.user.id;
+    const { token } = req.body;
+
+    await pool.query(
+      `INSERT INTO user_devices (user_id, fcm_token)
+       VALUES ($1, $2)
+       ON CONFLICT DO NOTHING`,
+      [userId, token]
+    );
+
+    res.json({ message: "Device token saved" });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Server error" });
+  }
+};

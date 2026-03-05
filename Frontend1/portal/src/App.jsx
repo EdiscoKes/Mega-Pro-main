@@ -1,7 +1,8 @@
 
 
 
-import React from 'react';
+import React,{useEffect,useContext} from 'react';
+
 import { Routes, Route, Navigate } from 'react-router-dom';
 import Login from './pages/Auth/Login';
 import Register from './pages/Auth/Register';
@@ -41,6 +42,12 @@ import NotificationCenter from './pages/Parent/NotificationCenter';
 import AnnouncementDetails from './pages/Parent/AnnouncementDetails';
 import TeacherNotificationCenter from './pages/Teacher/TeacherNotificationCenter';
 import TeacherAnnouncementDetails from './pages/Teacher/TeacherAnnouncementDetails';
+
+import { requestNotificationPermission } from"../src/services/notificationService";
+import { AuthContext } from "../src/pages/Auth/AuthContext";
+
+// import { AuthContext } from "./context/AuthContext";
+
 const PlaceholderPage = ({ role, section }) => (
   <div>
     <h1>{role} - {section} Management</h1>
@@ -48,8 +55,18 @@ const PlaceholderPage = ({ role, section }) => (
   </div> 
 ); 
 
-
 const App = () => {
+
+// ✅ Directly access user from AuthContext
+  const { user } = useContext(AuthContext);
+
+  // 🔔 Request push permission when user logs in
+  useEffect(() => {
+    if (user) {
+      requestNotificationPermission();
+    }
+  }, [user]);
+
   return (
     <Routes>
 
