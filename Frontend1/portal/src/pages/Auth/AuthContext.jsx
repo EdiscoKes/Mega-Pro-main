@@ -125,8 +125,42 @@ const login = async (email, password_hash) => {
     }
   };
 
+  const register = async ({
+  first_name,
+  last_name,
+  email,
+  password_hash,
+  role,
+  profile_picture_url,
+  phone,
+}) => {
+  try {
+    const res = await api.post(
+      "/api/users/register",
+      {
+        first_name,
+        last_name,
+        email,
+        password_hash,
+        role,
+        profile_picture_url,
+        phone,
+      },
+      { withCredentials: true }
+    );
+
+    const user = res.data.user;
+    setUser(user);
+
+    navigate(`/${user.role}/dashboard`, { replace: true });
+
+  } catch (err) {
+    throw err;
+  }
+};
+
   return (
-    <AuthContext.Provider value={{ user, setUser, login, logout, loading }}>
+    <AuthContext.Provider value={{ user, setUser, login, logout, register , loading }}>
       {children}
     </AuthContext.Provider>
   );

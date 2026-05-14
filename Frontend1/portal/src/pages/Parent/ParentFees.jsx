@@ -21,6 +21,26 @@ const ParentFees = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
+
+  const formatDate = (dateString) => {
+
+  if (!dateString) return "—";
+
+  const date = new Date(dateString);
+
+  return date.toLocaleDateString(
+    "en-GB",
+    {
+      day: "2-digit",
+      month: "long",
+      year: "numeric",
+    }
+  ).replace(
+    /(\d{4})$/,
+    ", $1"
+  );
+};
+
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -75,6 +95,8 @@ const ParentFees = () => {
       </ErrorContainer>
     );
   }
+
+
 
   return (
     <Container>
@@ -155,6 +177,7 @@ const ParentFees = () => {
                   <th>Term</th>
                   <th>Total Due</th>
                   <th>Paid</th>
+                  
                   <th>Balance</th>
                   <th>Status</th>
                   <th>Last Updated</th>

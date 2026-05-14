@@ -42,6 +42,7 @@ import NotificationCenter from './pages/Parent/NotificationCenter';
 import AnnouncementDetails from './pages/Parent/AnnouncementDetails';
 import TeacherNotificationCenter from './pages/Teacher/TeacherNotificationCenter';
 import TeacherAnnouncementDetails from './pages/Teacher/TeacherAnnouncementDetails';
+import AdminSemesters from './pages/Admin/AdminSemesters';
 
 import { requestNotificationPermission } from"../src/services/notificationService";
 import { AuthContext } from "../src/pages/Auth/AuthContext";
@@ -58,14 +59,22 @@ const PlaceholderPage = ({ role, section }) => (
 const App = () => {
 
 // ✅ Directly access user from AuthContext
-  const { user } = useContext(AuthContext);
+  // const { user } = useContext(AuthContext);
 
-  // 🔔 Request push permission when user logs in
+  // // 🔔 Request push permission when user logs in
+  // useEffect(() => {
+  //   if (user) {
+  //     requestNotificationPermission();
+  //   }
+  // }, [user]);
+
+  const { user, token } = useContext(AuthContext);
+
   useEffect(() => {
-    if (user) {
-      requestNotificationPermission();
+    if (user && token) {
+      requestNotificationPermission(user);
     }
-  }, [user]);
+  }, [user, token]);
 
   return (
     <Routes>
@@ -82,6 +91,8 @@ const App = () => {
           <Route path="/admin" element={<AdminLayout />}>
             <Route path="dashboard" element={<AdminDashboard />} />
             <Route path="students" element={<StudentsPage/>} />
+<Route path="semesters" element={<AdminSemesters />} />
+
             <Route path="students/add" element={<AddStudent/>} />
             <Route path="students/edit/:id" element={<EditStudent/>} />
              <Route path="students/view/:id" element={<StudentDetails/>} />

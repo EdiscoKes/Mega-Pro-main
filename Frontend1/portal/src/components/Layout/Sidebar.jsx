@@ -1244,6 +1244,11 @@ const subLinkStyle = {
         { label: 'Finance', path: '/admin/reports/finance' },
       ],
     },
+   {
+      icon: FaChalkboardTeacher,
+      label: 'Semester Management',
+      path : "/admin/semesters"
+    },
     {
       icon: FaBell,
       label: 'Notifications',

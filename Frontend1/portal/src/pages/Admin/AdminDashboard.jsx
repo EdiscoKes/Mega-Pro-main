@@ -359,7 +359,7 @@ const AdminDashboard = () => {
               <p>No attendance data available yet. Record attendance to see trends.</p>
             )}
           </ChartCard> */}
-          <ChartCard>
+          {/* <ChartCard>
   <CardTitle>Monthly Attendance Rate Trend</CardTitle>
   <SelectContainer>
     <label htmlFor="month-select">Select Month:</label>
@@ -399,6 +399,69 @@ const AdminDashboard = () => {
           strokeWidth={3} 
           name="Absent Rate" 
           dot={{ r: 4 }} 
+        />
+      </LineChart>
+    </ResponsiveContainer>
+  ) : (
+    <p>No attendance data available yet. Record attendance to see trends.</p>
+  )}
+</ChartCard> */}
+
+
+
+<ChartCard>
+  <CardTitle>Monthly Attendance Rate Trend</CardTitle>
+
+  <SelectContainer>
+    <label htmlFor="month-select">Select Month:</label>
+    <Select
+      id="month-select"
+      value={selectedMonth}
+      onChange={(e) => setSelectedMonth(e.target.value)}
+    >
+      {availableMonths.map((month) => (
+        <option key={month} value={month}>
+          {month === "all" ? "All Months" : month}
+        </option>
+      ))}
+    </Select>
+  </SelectContainer>
+
+  {loading ? (
+    <p>Loading...</p>
+  ) : filteredMonthlyData.length > 0 ? (
+    <ResponsiveContainer width="100%" height={300}>
+      <LineChart
+        data={filteredMonthlyData.map((item) => ({
+          ...item,
+          rate: Number(item.rate),          // ✅ convert to number
+          absent_rate: Number(item.absent_rate), // ✅ convert to number
+        }))}
+      >
+        <CartesianGrid strokeDasharray="3 3" />
+        <XAxis dataKey="month" />
+        <YAxis
+          domain={[0, 100]}
+          label={{ value: "%", angle: -90, position: "insideLeft" }}
+        />
+        <Tooltip formatter={(value) => `${value}%`} />
+
+        <Line
+          type="monotone"
+          dataKey="rate"
+          stroke="#3b82f6"
+          strokeWidth={3}
+          name="Attendance Rate (Present + Late)"
+          dot={{ r: 4 }}
+        />
+
+        <Line
+          type="monotone"
+          dataKey="absent_rate"
+          stroke="#ef4444"
+          strokeWidth={3}
+          name="Absent Rate"
+          dot={{ r: 4 }}
         />
       </LineChart>
     </ResponsiveContainer>

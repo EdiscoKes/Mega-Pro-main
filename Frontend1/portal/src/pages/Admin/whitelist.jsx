@@ -552,7 +552,8 @@ const Whitelist = () => {
 
   // Add modal state
   const [showAddModal, setShowAddModal] = useState(false);
-  const [form, setForm] = useState({ email: "", role: "student" });
+  // const [form, setForm] = useState({ email: "", role: "student" });
+  const [form, setForm] = useState({ email: "", role: "teacher" });
   const [adding, setAdding] = useState(false);
 
   // Fetch whitelist
@@ -642,46 +643,6 @@ const Whitelist = () => {
     }
   };
 
-  // /* ---------------------------- Delete item ---------------------------- */
-  // const handleDelete = (email, role) => {
-  //   // Close add modal if open so user sees only one overlay
-  //   if (showAddModal) setShowAddModal(false);
-
-  //   // Prevent deleting yourself (UI-level; backend should also check)
-  //   if (user?.email && user.email.toLowerCase() === email.toLowerCase()) {
-  //     Swal.fire({ icon: "warning", title: "Can't delete self", text: "You cannot remove yourself here." });
-  //     return;
-  //   }
-
-  //   // Confirm with SweetAlert2 (use .then, not .catch)
-  //   Swal.fire({
-  //     title: `Remove ${email}?`,
-  //     html:
-  //       `<p style="font-size:14px;color:#666">This will permanently remove <strong>${email}</strong> from the whitelist.</p>` +
-  //       (role === "admin" ? `<p style="font-size:13px;color:#b91c1c;margin-top:8px">Only the root admin can delete admin accounts.</p>` : ""),
-  //     icon: "warning",
-  //     showCancelButton: true,
-  //     confirmButtonText: "Yes, remove",
-  //     cancelButtonText: "Cancel",
-  //     focusCancel: true,
-  //     showLoaderOnConfirm: true,
-  //     allowOutsideClick: () => !Swal.isLoading(),
-  //   }).then(async (result) => {
-  //     if (!result.isConfirmed) return;
-
-  //     try {
-  //       const encoded = encodeURIComponent(email);
-  //       await api.delete(`api/admin/whitelist/${encoded}`, {
-  //         headers: { Authorization: `Bearer ${token}` },
-  //       });
-  //       await fetchWhitelist();
-  //       Swal.fire({ icon: "success", title: "Deleted", text: `${email} removed.` });
-  //     } catch (err) {
-  //       console.error("Delete error:", err);
-  //       Swal.fire({ icon: "error", title: "Deletion failed", text: err?.response?.data?.message || "Could not delete email." });
-  //     }
-  //   });
-  // };
 
 
   const handleDelete = async (email) => {
@@ -699,7 +660,7 @@ const Whitelist = () => {
 
   if (result.isConfirmed) {
     try {
-      await api.delete(`/admin/whitelist/${email}`, {
+      await api.delete(`api/admin/whitelist/${email}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
 
@@ -887,9 +848,10 @@ const Whitelist = () => {
                   value={form.role}
                   onChange={(e) => setForm((f) => ({ ...f, role: e.target.value }))}
                   style={{ color:'green' }}
+                  required
                 >
-                  {/* <option value="student">Student</option> */}
-                  <option value="teacher"  >Teacher</option>
+               
+                  <option value="teacher">Teacher</option>
                   <option value="parent">Parent</option>
                   <option value="admin">Admin</option>
                 </Select>

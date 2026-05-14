@@ -42,6 +42,7 @@ import api from "../api/api";
 
 export const requestNotificationPermission = async () => {
   try {
+      if (!user) return; // ❗ prevent call if not logged in
     const permission = await Notification.requestPermission();
 
     if (permission === "granted") {
@@ -51,14 +52,14 @@ export const requestNotificationPermission = async () => {
 
       });
 
-      console.log("FCM Token:", token);
+      // console.log("FCM Token:", token);
 
       // ✅ Send token using authenticated API
       await api.post("/api/notifications/save-device-token", {
         token,
       });
 
-      console.log("Device token saved successfully");
+      // console.log("Device token saved successfully");
     }
   } catch (err) {
     console.error("Notification setup error:", err);

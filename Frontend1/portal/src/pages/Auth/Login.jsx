@@ -268,58 +268,6 @@ const [email, setEmail] = useState("");
 
 
 
-//   const handleLogin = async (e) => {
-//   e.preventDefault();
-//   setLoading(true);
-//   setError("");
-
-//   try {
-//     // Send credentials to backend; backend sets JWT cookie
-//     const res = await api.post("/api/users/login", { email, password_hash });
-//     const { user } = res.data;
-
-//     // Save only user info in context
-//     login(user); // update AuthContext
-//     console.log("Logged in user:", user);
-
-//     // Automatic redirection based on role
-//     navigate(`/${user.role}/dashboard`, { replace: true });
-
-//   } catch (err) {
-//     setError(err.response?.data?.message || "Login failed. Please try again.");
-//   } finally {
-//     setLoading(false);
-//   }
-// };
-
-
-
-
-// const handleLogin = async (e) => {
-//   e.preventDefault();
-//   setLoading(true);
-//   setError("");
-
-//   try {
-//     const res = await api.post("/api/users/login", { email, password_hash });
-//     const { token, user } = res.data;
-
-//     // Save to AuthContext
-//     login(token, user);
-//     console.log("Logged in user:", token, user);
-
-//     // Automatic redirection based on role
-//     navigate(`/${user.role}/dashboard`, { replace: true });
-
-//   } catch (err) {
-//     setError(err.response?.data?.message || "Login failed. Please try again.");
-//   } finally {
-//     setLoading(false);
-//   }
-// };
-
-
-
 
  return (
     <Container>
