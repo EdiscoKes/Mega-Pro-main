@@ -32,7 +32,10 @@ const teacherRoutes = require('./routes/teacherRoutes');
 const dashboardRoute = require("./routes/dashboardRoutes");
 const gradeComponentRoutes = require('./routes/gradeComponentRoutes');
 const gradeItemRoutes = require('./routes/gradeItemRoutes.js')
+const upcomingEvents = require ('./routes/upcomingEvents.js')
+const resetPassword = require('./routes/resetRoutes.js')
 
+const help = require('./routes/help.js')
 const cookieParser = require('cookie-parser');
 
 
@@ -64,6 +67,9 @@ app.use(cors({
 
 
 app.use('/api/users', userRoutes);
+
+app.use('/api',resetPassword)
+
 app.use('/api/admin', adminRoutes);
 app.use('/api/classes', classRoutes);
 app.use('/api/attendance', attendanceRoutes);
@@ -75,6 +81,8 @@ app.use('/api/grades', gradeRoutes);
 app.use('/api/fees', feeRoutes);
 app.use('/api/parents', parentRoutes);
 app.use('/api/todos', todoRoutes);
+app.use('/api/upcomingEvents', upcomingEvents);
+app.use('/api/help',help )
 
 app.use('/api/announcements', announcementRoutes);
 app.use('/api/teachers', teacherRoutes);

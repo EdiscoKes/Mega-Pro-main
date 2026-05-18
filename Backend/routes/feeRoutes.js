@@ -49,4 +49,10 @@ router.delete("/:fee_id", protect, restrictTo("admin"), feeController.deleteFee)
 // NEW: Get fees for a specific student
 router.get("/student/:id", protect, restrictTo('admin', 'teacher', 'parent'), feeController.getStudentFees);
 
+router.get(
+  "/:fee_id/details", protect, restrictTo('admin'),
+  
+  feeController.getFeeDetails
+);
+
 module.exports = router;

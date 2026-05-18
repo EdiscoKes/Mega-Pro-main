@@ -1,25 +1,4 @@
-// const Brevo = require("@getbrevo/brevo");
-
-// const apiInstance = new Brevo.TransactionalEmailsApi();
-
-// apiInstance.setApiKey(
-//   Brevo.TransactionalEmailsApiApiKeys.apiKey,
-//   process.env.BREVO_API_KEY
-// );
-
-// exports.sendEmail = async (toEmail, subject, htmlContent) => {
-//   const sendSmtpEmail = {
-//     sender: {
-//       name: "School Management System",
-//       email: "edwardkoranteng2002@gmail.com",
-//     },
-//     to: [{ email: toEmail }],
-//     subject: subject,
-//     htmlContent: htmlContent,
-//   };
-
-//   return apiInstance.sendTransacEmail(sendSmtpEmail);
-// };
+//emailservice
 
 
 const { BrevoClient } = require("@getbrevo/brevo");

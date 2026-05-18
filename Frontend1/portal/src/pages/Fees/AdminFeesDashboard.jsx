@@ -6,6 +6,8 @@ import React, { useState, useEffect, useContext } from "react";
 import styled from "styled-components";
 import api from "../../api/api";
 import { AuthContext } from "../Auth/AuthContext";
+import SelectSearch from "react-select";
+import { useNavigate } from "react-router-dom";
 
 const STATUS_COLORS = {
   paid: "#10b981",
@@ -13,27 +15,11 @@ const STATUS_COLORS = {
   pending: "#ef4444",
 };
 
-// Dynamic term generator
-const generateTermOptions = (yearsAhead = 2) => {
-  const currentYear = new Date().getFullYear();
-  const currentMonth = new Date().getMonth() + 1;
-  const startYear = currentMonth >= 9 ? currentYear : currentYear - 1;
-  const options = [];
 
-  for (let y = 0; y <= yearsAhead; y++) {
-    const year1 = startYear + y;
-    const year2 = year1 + 1;
-    const academicYear = `${year1}/${year2}`;
-    options.push(`1st Term ${academicYear}`);
-    options.push(`2nd Term ${academicYear}`);
-    options.push(`3rd Term ${academicYear}`);
-  }
-  return options;
-};
 
 export default function AdminFeesDashboard() {
   const { user } = useContext(AuthContext);
-  const TERM_OPTIONS = generateTermOptions(2);
+  // const TERM_OPTIONS = generateTermOptions(2);
 
   const [students, setStudents] = useState([]);
   const [classes, setClasses] = useState([]);
@@ -43,6 +29,7 @@ export default function AdminFeesDashboard() {
   const [selectedTerm, setSelectedTerm] = useState("");
   const [selectedStatus, setSelectedStatus] = useState("");
   const [loading, setLoading] = useState(true);
+  const [semesters, setSemesters] = useState([]);
 
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [showPaymentModal, setShowPaymentModal] = useState(false);
@@ -51,12 +38,24 @@ export default function AdminFeesDashboard() {
   const [feeToDelete, setFeeToDelete] = useState(null);
   const [selectedStudent, setSelectedStudent] = useState(null);
 
+  const navigate = useNavigate();
+
+  // const [formData, setFormData] = useState({
+  //   student_id: "",
+  //   class_id: "",
+  //   term: "",
+  //   total_due: "",
+  // });
+
   const [formData, setFormData] = useState({
-    student_id: "",
-    class_id: "",
-    term: "",
-    total_due: "",
-  });
+  student_id: "",
+  class_id: "",
+  term: "",
+  total_due: "",
+  due_date: "",
+  notes: "",
+});
+
 
   const [paymentData, setPaymentData] = useState({
     amount: "",
@@ -71,11 +70,24 @@ export default function AdminFeesDashboard() {
   const fetchData = async () => {
     setLoading(true);
     try {
-      const [studentsRes, classesRes, feesRes] = await Promise.all([
-        api.get("/api/students"),
-        api.get("/api/classes"),
-        api.get("/api/fees/all"),
-      ]);
+      // const [studentsRes, classesRes, feesRes] = await Promise.all([
+      //   api.get("/api/students"),
+      //   api.get("/api/classes"),
+      //   api.get("/api/fees/all"),
+      // ]);
+
+      const [
+  studentsRes,
+  classesRes,
+  feesRes,
+  semestersRes
+] = await Promise.all([
+  api.get("/api/students"),
+  api.get("/api/classes"),
+  api.get("/api/fees/all"),
+  api.get("/grade-page/semesters"),
+]);
+
 
       const getArray = (res) => {
         const data = res.data;
@@ -91,6 +103,7 @@ export default function AdminFeesDashboard() {
       setClasses(getArray(classesRes));
       setFees(getArray(feesRes));
       setFilteredFees(getArray(feesRes));
+      setSemesters(semestersRes.data || []);
     } catch (err) {
       console.error("Fetch error:", err);
       alert("Failed to load data");
@@ -148,44 +161,39 @@ export default function AdminFeesDashboard() {
     }
   };
 
-  // const handleCreateFee = async () => {
-  //   if (!formData.student_id || !formData.term || !formData.total_due) {
-  //     alert("Student, term, and total due are required");
-  //     return;
-  //   }
 
-  //   try {
-  //     await api.post("/api/fees/create", {
-  //       student_id: formData.student_id,
-  //       class_id: formData.class_id || null,
-  //       term: formData.term,
-  //       total_due: Number(formData.total_due),
-  //     });
-
-  //     alert("Fee record created successfully!");
-  //     setShowCreateModal(false);
-  //     setFormData({ student_id: "", class_id: "", term: "", total_due: "" });
-  //     setSelectedStudent(null);
-  //     fetchData();
-  //   } catch (err) {
-  //     console.error(err);
-  //     alert("Failed to create fee");
-  //   }
-  // };
 const handleCreateFee = async () => {
-  // ... validation ...
+ 
 
   try {
-    await api.post("/api/fees/create", {
-      student_id: formData.student_id,
-      class_id: formData.class_id || null,
-      term: formData.term,
-      total_due: Number(formData.total_due),
-    });
+    // await api.post("/api/fees/create", {
+    //   student_id: formData.student_id,
+    //   class_id: formData.class_id || null,
+    //   term: formData.term,
+    //   total_due: Number(formData.total_due),
+    // });
+
+  await api.post("/api/fees/create", {
+  student_id: formData.student_id,
+  class_id: formData.class_id || null,
+  term: formData.term,
+  total_due: Number(formData.total_due),
+  due_date: formData.due_date || null,
+  notes: formData.notes,
+});
 
     alert("Fee record created successfully!");
     setShowCreateModal(false);
-    setFormData({ student_id: "", class_id: "", term: "", total_due: "" });
+    // setFormData({ student_id: "", class_id: "", term: "", total_due: "" });
+
+    setFormData({
+  student_id: "",
+  class_id: "",
+  term: "",
+  total_due: "",
+  due_date: "",
+  notes: "",
+});
     setSelectedStudent(null);
 
     // Force immediate refresh
@@ -308,6 +316,11 @@ const handleCreateFee = async () => {
 };
 
 
+const studentOptions = students.map((s) => ({
+  value: s.id,
+  label: `${s.first_name} ${s.last_name} (${s.admission_no || "No ID"})`,
+}));
+
 
   return (
     <Page>
@@ -343,12 +356,21 @@ const handleCreateFee = async () => {
             onChange={(e) => setSearchTerm(e.target.value)}
           />
           <Select value={selectedTerm} onChange={(e) => setSelectedTerm(e.target.value)}>
-            <option value="">All Terms</option>
-            {TERM_OPTIONS.map((t) => (
+           <option value="">All Semesters</option>
+            {/* {TERM_OPTIONS.map((t) => (
               <option key={t} value={t}>
                 {t}
               </option>
-            ))}
+            ))} */}
+            {semesters.map((semester) => (
+  <option
+    key={semester.id}
+    value={semester.name}
+  >
+    {semester.name}
+  </option>
+))}
+
           </Select>
           <Select value={selectedStatus} onChange={(e) => setSelectedStatus(e.target.value)}>
             <option value="">All Status</option>
@@ -367,61 +389,9 @@ const handleCreateFee = async () => {
         ) : filteredFees.length === 0 ? (
           <Center>No fee records found</Center>
         ) : (
-          // <TableContainer>
-          //   <Table>
-          //     <thead>
-          //       <tr>
-          //         <Th>#</Th>
-          //         <Th>Student</Th>
-          //         <Th>Class</Th>
-          //         <Th>Term</Th>
-          //         <Th>Total Due</Th>
-          //         <Th>Paid</Th>
-          //         <Th>Balance</Th>
-          //         <Th>Status</Th>
-          //         <Th>Actions</Th>
-          //       </tr>
-          //     </thead>
-          //     <tbody>
-          //       {filteredFees.map((f, i) => (
-          //         <Tr key={f.id} overdue={Number(f.outstanding_balance || 0) > 0}>
-          //           <Td>{i + 1}</Td>
-          //           <Td><strong>{f.student_name}</strong></Td>
-          //           <Td>{f.class_name || "-"}</Td>
-          //           <Td>{f.term}</Td>
-          //           <Td>₵{Number(f.total_due || 0).toLocaleString()}</Td>
-          //           <Td>₵{Number(f.amount_paid || 0).toLocaleString()}</Td>
-          //           <Td bold={Number(f.outstanding_balance || 0) > 0}>
-          //             ₵{Number(f.outstanding_balance || 0).toLocaleString()}
-          //           </Td>
-          //           <Td>
-          //             <StatusBadge color={STATUS_COLORS[f.status || "pending"]}>
-          //               {(f.status || "pending").toUpperCase()}
-          //             </StatusBadge>
-          //           </Td>
-          //           <Td>
-          //             <ActionBtn
-          //               onClick={() => {
-          //                 setSelectedFee(f);
-          //                 setShowPaymentModal(true);
-          //               }}
-          //             >
-          //               Record Payment
-          //             </ActionBtn>
-          //             <DeleteBtn
-          //               onClick={() => {
-          //                 setFeeToDelete(f);
-          //                 setShowDeleteModal(true);
-          //               }}
-          //             >
-          //               Delete
-          //             </DeleteBtn>
-          //           </Td>
-          //         </Tr>
-          //       ))}
-          //     </tbody>
-          //   </Table>
-          // </TableContainer>
+      
+
+
           <TableContainer>
   <Table>
     <thead>
@@ -429,7 +399,7 @@ const handleCreateFee = async () => {
     <Th>#</Th>
     <Th>Student</Th>
     <Th>Class</Th>
-    <Th>Term</Th>
+    <Th>Semester</Th>
     <Th>Total Due</Th>
     <Th>Paid</Th>
     <Th>Balance</Th>
@@ -482,7 +452,7 @@ const handleCreateFee = async () => {
         </StatusBadge>
       </Td>
 
-      <Td>
+      {/* <Td>
         <ActionBtn
           onClick={() => {
             setSelectedFee(f);
@@ -500,69 +470,39 @@ const handleCreateFee = async () => {
         >
           Delete
         </DeleteBtn>
-      </Td>
+      </Td> */}
+
+      <Td>
+  <ViewBtn
+    onClick={() => navigate(`/admin/fees/${f.id}`)}
+  >
+    View Details
+  </ViewBtn>
+
+  <ActionBtn
+    onClick={() => {
+      setSelectedFee(f);
+      setShowPaymentModal(true);
+    }}
+  >
+    Record Payment
+  </ActionBtn>
+
+  <DeleteBtn
+    onClick={() => {
+      setFeeToDelete(f);
+      setShowDeleteModal(true);
+    }}
+  >
+    Delete
+  </DeleteBtn>
+</Td>
+
     </Tr>
   ))}
 </tbody>
-    {/* <thead>
-      <tr>
-        <Th>#</Th>
-        <Th>Student</Th>
-        <Th>Class</Th>
-        <Th>Term</Th>
-        <Th>Total Due</Th>
-        <Th>Paid</Th>
-        <Th>Balance</Th>
-        <Th>Status</Th>
-        <Th>Actions</Th>
-      </tr>
-    </thead>
-    <tbody>
-      {filteredFees.map((f, i) => (
-        <Tr key={f.id} overdue={Number(f.outstanding_balance || 0) > 0}>
-          <Td>{i + 1}</Td>
-          <Td><strong>{f.student_name}</strong></Td>
-          <Td>
-            <span style={{ 
-              color: f.class_name === 'No Class Assigned' ? '#9ca3af' : '#1e293b',
-              fontWeight: f.class_name === 'No Class Assigned' ? 'normal' : '600'
-            }}>
-              {f.class_name || "No Class Assigned"}
-            </span>
-          </Td>
-          <Td>{f.term} <br />
-  <small>{formatDate(f.date)}</small> </Td>
-          <Td>₵{Number(f.total_due || 0).toLocaleString()}</Td>
-          <Td>₵{Number(f.amount_paid || 0).toLocaleString()}</Td>
-          <Td bold={Number(f.outstanding_balance || 0) > 0}>
-            ₵{Number(f.outstanding_balance || 0).toLocaleString()}
-          </Td>
-          <Td>
-            <StatusBadge color={STATUS_COLORS[f.status || "pending"]}>
-              {(f.status || "pending").toUpperCase()}
-            </StatusBadge>
-          </Td>
-          <Td>
-            <ActionBtn
-              onClick={() => {
-                setSelectedFee(f);
-                setShowPaymentModal(true);
-              }}
-            >
-              Record Payment
-            </ActionBtn>
-            <DeleteBtn
-              onClick={() => {
-                setFeeToDelete(f);
-                setShowDeleteModal(true);
-              }}
-            >
-              Delete
-            </DeleteBtn>
-          </Td>
-        </Tr>
-      ))}
-    </tbody> */}
+    
+
   </Table>
 </TableContainer>
         )}
@@ -573,20 +513,58 @@ const handleCreateFee = async () => {
         <ModalBackdrop onClick={() => setShowCreateModal(false)}>
           <Modal onClick={(e) => e.stopPropagation()}>
             <h3>Create New Fee Record</h3>
+          
+
             <FormGroup>
-              <Label>Student *</Label>
-              <Select
-                value={formData.student_id}
-                onChange={(e) => handleStudentChange(e.target.value)}
-              >
-                <option value="">Select student...</option>
-                {students.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.first_name} {s.last_name} ({s.admission_no || "No ID"})
-                  </option>
-                ))}
-              </Select>
-            </FormGroup>
+  <Label>Student *</Label>
+
+  <SelectSearch
+    options={studentOptions}
+
+    value={
+      studentOptions.find(
+        (option) =>
+          option.value === formData.student_id
+      ) || null
+    }
+
+    onChange={(selectedOption) =>
+      handleStudentChange(
+        selectedOption?.value || ""
+      )
+    }
+
+    placeholder="Search student..."
+
+    isClearable
+
+    styles={{
+      control: (base) => ({
+        ...base,
+        minHeight: "2px",
+        borderRadius: "12px",
+        borderColor: "#e2e8f0",
+        boxShadow: "none",
+        fontSize: "1rem",
+      }),
+
+      menu: (base) => ({
+        ...base,
+        zIndex: 9999,
+      }),
+
+      option: (base, state) => ({
+        ...base,
+        backgroundColor: state.isFocused
+          ? "#eff6ff"
+          : "white",
+        color: "#111827",
+        padding: "12px",
+        cursor: "pointer",
+      }),
+    }}
+  />
+</FormGroup>
 
             {selectedStudent && (
               <FormGroup>
@@ -600,17 +578,24 @@ const handleCreateFee = async () => {
             )}
 
             <FormGroup>
-              <Label>term</Label>
+             <Label>Semester</Label>
               <Select
                 value={formData.term}
                 onChange={(e) => setFormData({ ...formData, term: e.target.value })}
               >
-                <option value="">Select term...</option>
-                {TERM_OPTIONS.map((term) => (
-                  <option key={term} value={term}>
-                    {term}
-                  </option>
-                ))}
+                <option value="">
+              Select semester...
+            </option>
+
+            {semesters.map((semester) => (
+              <option
+                key={semester.id}
+                value={semester.name}
+              >
+                {semester.name}
+              </option>
+
+                            ))}
               </Select>
             </FormGroup>
 
@@ -622,6 +607,32 @@ const handleCreateFee = async () => {
                 value={formData.total_due}
                 onChange={(e) => setFormData({ ...formData, total_due: e.target.value })}
                 placeholder="50000"
+              />
+            </FormGroup>
+
+            <FormGroup>
+  <Label>Due Date</Label>
+  <Input
+    type="date"
+    value={formData.due_date}
+    onChange={(e) =>
+      setFormData({
+        ...formData,
+        due_date: e.target.value,
+      })
+    }
+  />
+</FormGroup>
+
+
+
+<FormGroup>
+              <Label>Notes (optional)</Label>
+              <Textarea
+                value={paymentData.metadata}
+                onChange={(e) => setPaymentData({ ...paymentData, metadata: e.target.value })}
+                placeholder="e.g., Paid via bank transfer"
+                
               />
             </FormGroup>
 
@@ -641,7 +652,12 @@ const handleCreateFee = async () => {
           <Modal onClick={(e) => e.stopPropagation()}>
             <h3>Record Payment</h3>
             <p><strong>Student:</strong> {selectedFee.student_name}</p>
-            <p><strong>Term:</strong> {selectedFee.term}</p>
+            {/* <p><strong>Term:</strong> {selectedFee.term}</p> */}
+            <p>
+  <strong>Semester:</strong>
+  {" "}
+  {selectedFee.term}
+</p>
             <p><strong>Outstanding:</strong> ₵{Number(selectedFee.outstanding_balance || 0).toLocaleString()}</p>
             <FormGroup>
               <Label>Amount Paid (₵)</Label>
@@ -652,6 +668,24 @@ const handleCreateFee = async () => {
                 onChange={(e) => setPaymentData({ ...paymentData, amount: e.target.value })}
               />
             </FormGroup>
+
+            {/* <FormGroup>
+  <Label>Due Date</Label>
+
+  <Input
+    type="date"
+    value={formData.due_date}
+    onChange={(e) =>
+      setFormData({
+        ...formData,
+        due_date: e.target.value,
+      })
+    }
+  />
+</FormGroup> */}
+
+
+
             <FormGroup>
               <Label>Notes (optional)</Label>
               <Textarea
@@ -725,11 +759,96 @@ const Td = styled.td`padding:1.2rem; border-bottom:1px solid #e2e8f0; font-weigh
 const StatusBadge = styled.span`padding:0.5rem 1rem; border-radius:50px; color:white; background:${p=>p.color}; font-weight:bold;`;
 const ActionBtn = styled.button`background:#10b981; color:white; border:none; padding:0.6rem 1.2rem; border-radius:8px; cursor:pointer; font-weight:600; margin-right:0.5rem;`;
 const DeleteBtn = styled.button`background:#ef4444; color:white; border:none; padding:0.6rem 1.2rem; border-radius:8px; cursor:pointer; font-weight:600;`;
-const ModalBackdrop = styled.div`position:fixed; inset:0; background:rgba(0,0,0,0.7); display:grid; place-items:center; z-index:1000;`;
-const Modal = styled.div`background:white; padding:2rem; border-radius:20px; width:90%; max-width:500px; box-shadow:0 20px 60px rgba(0,0,0,0.3);`;
-const FormGroup = styled.div`margin-bottom:1.5rem;`;
-const Label = styled.label`display:block; margin-bottom:0.5rem; font-weight:600; color:#374151;`;
-const Input = styled.input`width:100%; padding:1rem; border-radius:12px; border:1px solid #e2e8f0; font-size:1rem;`;
-const Textarea = styled.textarea`width:100%; padding:1rem; border-radius:12px; border:1px solid #e2e8f0; min-height:100px; font-size:1rem;`;
-const ButtonRow = styled.div`display:flex; gap:1rem; justify-content:flex-end; margin-top:2rem;`;
-const Center = styled.div`text-align:center; padding:5rem; color:#64748b; font-size:1.5rem;`;
+// // const ModalBackdrop = styled.div`position:fixed; inset:0; background:rgba(0,0,0,0.7); display:grid; place-items:center; z-index:1000;`;
+// const Modal = styled.div`background:white; padding:2rem; border-radius:20px; width:90%; max-width:500px; box-shadow:0 20px 60px rgba(0,0,0,0.3);`;
+// const FormGroup = styled.div`margin-bottom:1.5rem;`;
+// const Label = styled.label`display:block; margin-bottom:0.5rem; font-weight:600; color:#374151;`;
+// const Input = styled.input`width:100%; padding:1rem; border-radius:12px; border:1px solid #e2e8f0; font-size:1rem;`;
+// const Textarea = styled.textarea`width:100%; padding:1rem; border-radius:12px; border:1px solid #e2e8f0; min-height:100px; font-size:1rem;`;
+// const ButtonRow = styled.div`display:flex; gap:1rem; justify-content:flex-end; margin-top:2rem;`;
+// const Center = styled.div`text-align:center; padding:5rem; color:#64748b; font-size:1.5rem;`;
+
+
+const ModalBackdrop = styled.div`
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  display: grid;
+  place-items: center;
+  z-index: 1000;
+  padding: 1rem; /* prevents edge cutoff on mobile */
+`;
+
+const Modal = styled.div`
+  background: white;
+  padding: 2rem;
+  border-radius: 20px;
+  width: 90%;
+  max-width: 500px;
+  max-height: 90vh;      /* KEY FIX */
+  overflow-y: auto;      /* KEY FIX */
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+
+  display: flex;
+  flex-direction: column;
+`;
+
+const FormGroup = styled.div`
+  margin-bottom: 1.5rem;
+`;
+
+
+const Label = styled.label`
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+  color: #374151;
+`;
+
+const ButtonRow = styled.div`
+  display: flex;
+  gap: 1rem;
+  justify-content: flex-end;
+  margin-top: auto;   /* pushes buttons to bottom nicely */
+  padding-top: 1.5rem;
+  border-top: 1px solid #e5e7eb;
+  background: white;
+`;
+
+const Input = styled.input`
+  width: 100%;
+  padding: 1rem;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  font-size: 1rem;
+`;
+
+const Textarea = styled.textarea`
+  width: 100%;
+  padding: 1rem;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  min-height: 100px;
+  font-size: 1rem;
+`;
+
+
+const Center = styled.div`
+  text-align: center;
+  padding: 5rem;
+  color: #64748b;
+  font-size: 1.5rem;
+`;
+
+
+
+const ViewBtn = styled.button`
+  background:#3b82f6;
+  color:white;
+  border:none;
+  padding:0.6rem 1rem;
+  border-radius:8px;
+  cursor:pointer;
+  font-weight:600;
+  margin-right:0.5rem;
+`;

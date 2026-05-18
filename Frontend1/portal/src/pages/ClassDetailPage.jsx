@@ -374,25 +374,61 @@ export default function ClassDetailPage() {
     }
   };
 
-  const handleAssignSubjectTeacher = async (subjectId, teacherId) => {
-    setBusy(true);
-    try {
-      await api.post("/api/subjects/assign-teacher-subject", {
-        class_id: id,
-        subject_id: subjectId,
-        teacher_id: teacherId || null,
-      });
-      setMsg({ text: teacherId ? "Teacher assigned!" : "Teacher removed!", success: true });
-      fetchSubjectTeachers();
-      fetchClassSubjects();
-      setTimeout(() => setMsg({ text: "", success: false }), 3000);
-    } catch (err) {
-      setMsg({ text: err.response?.data?.message || "Operation failed", success: false });
-      setTimeout(() => setMsg({ text: "", success: false }), 3000);
-    } finally {
-      setBusy(false);
-    }
-  };
+  // const handleAssignSubjectTeacher = async (subjectId, teacherId) => {
+  //   setBusy(true);
+  //   try {
+  //     await api.post("/api/subjects/assign-teacher-subject", {
+  //       class_id: id,
+  //       subject_id: subjectId,
+  //       teacher_id: teacherId || null,
+  //     });
+  //     setMsg({ text: teacherId ? "Teacher assigned!" : "Teacher removed!", success: true });
+  //     fetchSubjectTeachers();
+  //     fetchClassSubjects();
+  //     setTimeout(() => setMsg({ text: "", success: false }), 3000);
+  //   } catch (err) {
+  //     setMsg({ text: err.response?.data?.message || "Operation failed", success: false });
+  //     setTimeout(() => setMsg({ text: "", success: false }), 3000);
+  //   } finally {
+  //     setBusy(false);
+  //   }
+  // };
+
+const handleAssignSubjectTeacher = async (subjectId, teacherId) => {
+  setBusy(true);
+
+  try {
+    await api.post("/api/subjects/assign-teacher-subject", {
+      class_id: id,
+      subject_id: subjectId,
+      teacher_id: teacherId || null,
+    });
+
+    await fetchSubjectTeachers();
+    await fetchClassSubjects();
+
+    setMsg({
+      text: teacherId ? "Teacher assigned!" : "Teacher removed!",
+      success: true,
+    });
+
+    setTimeout(() => setMsg({ text: "", success: false }), 3000);
+
+  } catch (err) {
+    setMsg({
+      text: err.response?.data?.message || "Operation failed",
+      success: false,
+    });
+
+    setTimeout(() => setMsg({ text: "", success: false }), 3000);
+
+  } finally {
+    setBusy(false);
+  }
+};
+
+
+
 
   const handleAssignTeacher = async (e) => {
     e.preventDefault();

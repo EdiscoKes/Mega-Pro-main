@@ -172,7 +172,7 @@ const ParentFees = () => {
         ) : (
           <TableContainer>
             <table>
-              <thead>
+              {/* <thead>
                 <tr>
                   <th>Term</th>
                   <th>Total Due</th>
@@ -182,8 +182,22 @@ const ParentFees = () => {
                   <th>Status</th>
                   <th>Last Updated</th>
                 </tr>
-              </thead>
-              <tbody>
+              </thead> */}
+
+
+              <thead>
+  <tr>
+    <th>Term</th>
+    <th>Total Due</th>
+    <th>Paid</th>
+    <th>Balance</th>
+    <th>Due Date</th>
+    <th>Notes</th>
+    <th>Status</th>
+    <th>Last Updated</th>
+  </tr>
+</thead>
+              {/* <tbody>
                 {fees.map((fee) => {
                   const balance = Number(fee.total_due) - Number(fee.amount_paid);
                   const statusColor = 
@@ -214,7 +228,78 @@ const ParentFees = () => {
                     </tr>
                   );
                 })}
-              </tbody>
+              </tbody> */}
+
+
+
+              <tbody>
+  {fees.map((fee) => {
+    const balance =
+      Number(fee.total_due) -
+      Number(fee.amount_paid);
+
+    return (
+      <tr key={fee.id}>
+        <td>{fee.term}</td>
+
+        <td>
+          GHS {Number(fee.total_due).toFixed(2)}
+        </td>
+
+        <td>
+          GHS {Number(fee.amount_paid).toFixed(2)}
+        </td>
+
+        <td
+          style={{
+            color:
+              balance > 0
+                ? "#e74c3c"
+                : balance < 0
+                ? "#27ae60"
+                : "#2ecc71",
+
+            fontWeight: "bold",
+          }}
+        >
+          {balance > 0
+            ? `GHS ${balance.toFixed(2)}`
+            : balance < 0
+            ? `Credit GHS ${Math.abs(balance).toFixed(2)}`
+            : "Cleared"}
+        </td>
+
+        <td>
+          {formatDate(fee.due_date)}
+        </td>
+
+        <td
+          style={{
+            maxWidth: "220px",
+            whiteSpace: "normal",
+            wordBreak: "break-word",
+            color: "#475569",
+            fontSize: "0.95rem",
+          }}
+        >
+          {fee.notes  || "—"}
+        </td>
+
+        <td>
+          <StatusBadge status={fee.status}>
+            {fee.status.charAt(0).toUpperCase() +
+              fee.status.slice(1)}
+          </StatusBadge>
+        </td>
+
+        <td>
+          {formatDate(fee.last_updated)}
+        </td>
+      </tr>
+    );
+  })}
+</tbody>
+
             </table>
           </TableContainer>
         )}
@@ -362,17 +447,49 @@ const FeesSection = styled.section`
   }
 `;
 
+// const TableContainer = styled.div`
+//   overflow-x: auto;
+
+//   table {
+//     width: 100%;
+//     border-collapse: collapse;
+
+//     th, td {
+//       padding: 14px 12px;
+//       text-align: left;
+//       border-bottom: 1px solid #eee;
+//     }
+
+//     th {
+//       background: #f8f9fa;
+//       font-weight: 600;
+//       color: #34495e;
+//       text-transform: uppercase;
+//       font-size: 13px;
+//       letter-spacing: 0.5px;
+//     }
+
+//     tr:hover {
+//       background: #f9fbfc;
+//     }
+//   }
+// `;
+
+
 const TableContainer = styled.div`
   overflow-x: auto;
 
   table {
     width: 100%;
+    min-width: 1000px;
     border-collapse: collapse;
 
-    th, td {
+    th,
+    td {
       padding: 14px 12px;
       text-align: left;
       border-bottom: 1px solid #eee;
+      vertical-align: top;
     }
 
     th {
@@ -382,6 +499,7 @@ const TableContainer = styled.div`
       text-transform: uppercase;
       font-size: 13px;
       letter-spacing: 0.5px;
+      white-space: nowrap;
     }
 
     tr:hover {

@@ -1,6 +1,6 @@
 
 
-import React, { useState, useContext } from "react";
+import React, { useState, useContext, useEffect } from "react";
 
 import styled from "styled-components";
 import { Link, useNavigate } from "react-router-dom";
@@ -236,34 +236,71 @@ const EyeOffIcon = () => (
 );
 
 // Main Component
-const Login = () => {
+// const Login = () => {
 
-const [email, setEmail] = useState("");
+// const [email, setEmail] = useState("");
+//   const [password_hash, setPassword] = useState("");
+//   const [role, setRole] = useState("");
+//   const [showPassword, setShowPassword] = useState(false);
+//   const [loading, setLoading] = useState(false);
+//   const [error, setError] = useState("");
+//   const { login } = useContext(AuthContext);
+//   const navigate = useNavigate();
+
+
+//  const handleLogin = async (e) => {
+//   e.preventDefault();
+//   setLoading(true);
+//   setError("");
+
+//   try {
+//     // Just call the context login
+//     await login(email, password_hash);
+
+//   } catch (err) {
+//     setError(err.response?.data?.message || "Login failed");
+//   } finally {
+//     setLoading(false);
+//   }
+// };
+ 
+
+const Login = () => {
+  const [email, setEmail] = useState("");
   const [password_hash, setPassword] = useState("");
-  const [role, setRole] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const { login } = useContext(AuthContext);
   const navigate = useNavigate();
 
+  // 🔒 Block back button on login page
+  useEffect(() => {
+    // Push a duplicate entry so there's always something to "go back" to
+    window.history.pushState(null, "", "/login");
 
- const handleLogin = async (e) => {
-  e.preventDefault();
-  setLoading(true);
-  setError("");
+    const handlePopState = () => {
+      // Every time back is pressed, push login again — trapping the user here
+      window.history.pushState(null, "", "/login");
+    };
 
-  try {
-    // Just call the context login
-    await login(email, password_hash);
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, []);
 
-  } catch (err) {
-    setError(err.response?.data?.message || "Login failed");
-  } finally {
-    setLoading(false);
-  }
-};
- 
+  const handleLogin = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setError("");
+
+    try {
+      await login(email, password_hash);
+    } catch (err) {
+      setError(err.response?.data?.message || "Login failed");
+    } finally {
+      setLoading(false);
+    }
+  };
 
 
 

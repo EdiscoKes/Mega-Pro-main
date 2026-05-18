@@ -131,18 +131,47 @@ export const assignTeacherToClassSubject = async (req, res) => {
   }
 };
 
+// export const getClassSubjectTeachers = async (req, res) => {
+//   const { class_id } = req.params;
+//   try {
+//     const result = await pool.query(
+//       `SELECT s.id as subject_id, s.name as subject_name, u.first_name, u.last_name 
+//        FROM class_subject_teachers cst 
+//        JOIN subjects s ON cst.subject_id = s.id 
+//        JOIN users u ON cst.teacher_id = u.id WHERE cst.class_id = $1`,
+//       [class_id]
+//     );
+//     res.json(result.rows);
+//   } catch (error) {
+//     res.status(500).json({ message: "Server error" });
+//   }
+// };
+
+
+
 export const getClassSubjectTeachers = async (req, res) => {
   const { class_id } = req.params;
+
   try {
     const result = await pool.query(
-      `SELECT s.id as subject_id, s.name as subject_name, u.first_name, u.last_name 
-       FROM class_subject_teachers cst 
-       JOIN subjects s ON cst.subject_id = s.id 
-       JOIN users u ON cst.teacher_id = u.id WHERE cst.class_id = $1`,
+      `SELECT 
+          s.id AS subject_id,
+          s.name AS subject_name,
+          u.id AS teacher_id,
+          u.first_name,
+          u.last_name,
+          u.email
+       FROM class_subject_teachers cst
+       JOIN subjects s ON cst.subject_id = s.id
+       JOIN users u ON cst.teacher_id = u.id
+       WHERE cst.class_id = $1`,
       [class_id]
     );
+
     res.json(result.rows);
+
   } catch (error) {
+    console.error(error);
     res.status(500).json({ message: "Server error" });
   }
 };

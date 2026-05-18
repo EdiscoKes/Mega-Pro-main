@@ -1,7 +1,7 @@
 
 
 
-import React,{useEffect,useContext} from 'react';
+import React,{useEffect,useContext,useState} from 'react';
 
 import { Routes, Route, Navigate } from 'react-router-dom';
 import Login from './pages/Auth/Login';
@@ -43,9 +43,21 @@ import AnnouncementDetails from './pages/Parent/AnnouncementDetails';
 import TeacherNotificationCenter from './pages/Teacher/TeacherNotificationCenter';
 import TeacherAnnouncementDetails from './pages/Teacher/TeacherAnnouncementDetails';
 import AdminSemesters from './pages/Admin/AdminSemesters';
-
+import FeeDetailsPage from './pages/Fees/FeesDetailsPage'
 import { requestNotificationPermission } from"../src/services/notificationService";
 import { AuthContext } from "../src/pages/Auth/AuthContext";
+
+import ForgotPassword from './pages/Auth/ForgotPasswordOTP';
+import ResetPassword from './pages/Auth/VerifyOtpReset';
+import HelpCenter from './pages/helpCenter';
+import AdminHelpCenter from './pages/Admin/adminHepCenter';
+
+import { ThemeProvider } from "styled-components";
+import { lightTheme, darkTheme } from './styles/Themes'
+
+
+
+    
 
 // import { AuthContext } from "./context/AuthContext";
 
@@ -58,15 +70,7 @@ const PlaceholderPage = ({ role, section }) => (
 
 const App = () => {
 
-// ✅ Directly access user from AuthContext
-  // const { user } = useContext(AuthContext);
-
-  // // 🔔 Request push permission when user logs in
-  // useEffect(() => {
-  //   if (user) {
-  //     requestNotificationPermission();
-  //   }
-  // }, [user]);
+const [darkMode, setDarkMode] = useState(false);
 
   const { user, token } = useContext(AuthContext);
 
@@ -76,13 +80,23 @@ const App = () => {
     }
   }, [user, token]);
 
+
+
+
+
   return (
+
+    //  <ThemeProvider theme={darkMode ? darkTheme : lightTheme}>
     <Routes>
 
       {/* Public Routes */}
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
+      <Route path="/forgot-password" element={<ForgotPassword />} />
+      <Route path="/reset-password" element={<ResetPassword />} />
       <Route path="/" element={<Navigate to="/login" replace />} />
+
+      <Route path="/help-center" element={<HelpCenter />} />
 
       {/* Protected Routes */}
       <Route element={<ProtectedRoute />}>
@@ -105,9 +119,18 @@ const App = () => {
             <Route path="adminattendance" element={<AdminAttendance/>} />
              <Route path='/admin/attendance/history/:studentId' element={<StudentAttendanceHistory />} />
              <Route path="students/register" element={<RegisterStudent/>}/>
+
+               <Route path="/admin/help-center" element={<AdminHelpCenter />} />
+
+
+        
             
             <Route path="reports" element={<PlaceholderPage role="Admin" section="Reports" />} />
             <Route path="notifications" element={<AdminMyAnnouncements />} />
+            <Route
+  path="/admin/fees/:feeId"
+  element={<FeeDetailsPage />}
+/>
 
             <Route path="/admin/AdminNotifications" element={<AdminNotifications />} />
             <Route path="/admin/announcements/:id" element={<AnnouncementDetail />} />
@@ -167,7 +190,22 @@ const App = () => {
       {/* 404 */}
       <Route path="*" element={<h1>404 - Page Not Found</h1>} />
     </Routes>
+    // </ThemeProvider>
   );
 };
 
 export default App;
+
+
+
+// import { lightTheme, darkTheme } from "./theme";
+
+// const App = () => {
+//   const [darkMode, setDarkMode] = useState(false);
+
+//   return (
+//     <ThemeProvider theme={darkMode ? darkTheme : lightTheme}>
+//       <YourApp />
+//     </ThemeProvider>
+//   );
+// };
