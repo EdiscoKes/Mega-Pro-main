@@ -12,7 +12,19 @@ import pool from '../config/db.js';
 export const createStudent = async (req, res) => {
   const client = await pool.connect();
   try {
-    const { first_name, last_name, admission_no, dob, gender, class_id } = req.body;
+    // const { first_name, last_name, admission_no, dob, gender, class_id, description } = req.body;
+    const {
+      first_name,
+      last_name,
+      admission_no,
+      dob,
+      gender,
+      class_id,
+      allergies,
+      hobbies,
+      medical_notes,
+      special_needs
+    } = req.body;
 
     await client.query('BEGIN');
 
@@ -53,11 +65,40 @@ export const createStudent = async (req, res) => {
     }
 
     // Insert new student
+    // const studentResult = await client.query(
+    //   `INSERT INTO students (first_name, last_name, admission_no, dob, gender,description)
+    //    VALUES ($1, $2, $3, $4, $5,$6)
+    //    RETURNING *`,
+    //   [first_name, last_name, admission_no, dob, gender, description]
+    // );
     const studentResult = await client.query(
-      `INSERT INTO students (first_name, last_name, admission_no, dob, gender)
-       VALUES ($1, $2, $3, $4, $5)
-       RETURNING *`,
-      [first_name, last_name, admission_no, dob, gender]
+      `
+  INSERT INTO students
+  (
+    first_name,
+    last_name,
+    admission_no,
+    dob,
+    gender,
+    allergies,
+    hobbies,
+    medical_notes,
+    special_needs
+  )
+  VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+  RETURNING *
+  `,
+      [
+        first_name,
+        last_name,
+        admission_no,
+        dob,
+        gender,
+        allergies,
+        hobbies,
+        medical_notes,
+        special_needs
+      ]
     );
 
     const student = studentResult.rows[0];
@@ -177,21 +218,48 @@ export const getStudentById = async (req, res) => {
 ====================================================== */
 export const updateStudent = async (req, res) => {
   try {
-    const { first_name, last_name, dob, gender } = req.body;
+    // const { first_name, last_name, dob, gender } = req.body;
+
+    const {
+      first_name,
+      last_name,
+      dob,
+      gender,
+      allergies,
+      hobbies,
+      medical_notes,
+      special_needs
+    } = req.body;
+
     const { id } = req.params;
 
     const result = await pool.query(
       `
-      UPDATE students
-      SET first_name = $1,
-          last_name = $2,
-          dob = $3,
-          gender = $4,
-          updated_at = now()
-      WHERE id = $5
-      RETURNING *
+     UPDATE students
+SET first_name = $1,
+    last_name = $2,
+    dob = $3,
+    gender = $4,
+    allergies = $5,
+    hobbies = $6,
+    medical_notes = $7,
+    special_needs = $8,
+    updated_at = now()
+WHERE id = $9
+RETURNING *
       `,
-      [first_name, last_name, dob, gender, id]
+      // [first_name, last_name, dob, gender, id]
+      [
+        first_name,
+        last_name,
+        dob,
+        gender,
+        allergies,
+        hobbies,
+        medical_notes,
+        special_needs,
+        id
+      ]
     );
 
     if (result.rows.length === 0) {

@@ -51,9 +51,13 @@ import ForgotPassword from './pages/Auth/ForgotPasswordOTP';
 import ResetPassword from './pages/Auth/VerifyOtpReset';
 import HelpCenter from './pages/helpCenter';
 import AdminHelpCenter from './pages/Admin/adminHepCenter';
-
+import ParentDetailPage from './pages/Parent/ParentDetailPage';
 import { ThemeProvider } from "styled-components";
 import { lightTheme, darkTheme } from './styles/Themes'
+
+
+import { ToastProvider } from './components/Global/Toast';
+import { ThemeContextProvider } from './context/ThemeContext';
 
 
 
@@ -86,111 +90,204 @@ const [darkMode, setDarkMode] = useState(false);
 
   return (
 
-    //  <ThemeProvider theme={darkMode ? darkTheme : lightTheme}>
-    <Routes>
 
-      {/* Public Routes */}
-      <Route path="/login" element={<Login />} />
-      <Route path="/register" element={<Register />} />
-      <Route path="/forgot-password" element={<ForgotPassword />} />
-      <Route path="/reset-password" element={<ResetPassword />} />
-      <Route path="/" element={<Navigate to="/login" replace />} />
+  <ToastProvider>
+    <ThemeContextProvider>
+      {/* <ThemeProvider theme={darkMode ? darkTheme : lightTheme}> */}
 
-      <Route path="/help-center" element={<HelpCenter />} />
+        <Routes>
 
-      {/* Protected Routes */}
-      <Route element={<ProtectedRoute />}>
-        {/* Admin Routes */}
-        <Route element={<RoleRoute allowedRoles={['admin']} />}>
-          <Route path="/admin" element={<AdminLayout />}>
-            <Route path="dashboard" element={<AdminDashboard />} />
-            <Route path="students" element={<StudentsPage/>} />
-<Route path="semesters" element={<AdminSemesters />} />
+          {/* Public Routes */}
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
+          <Route path="/" element={<Navigate to="/login" replace />} />
 
-            <Route path="students/add" element={<AddStudent/>} />
-            <Route path="students/edit/:id" element={<EditStudent/>} />
-             <Route path="students/view/:id" element={<StudentDetails/>} />
-            <Route path="teachers" element={<PlaceholderPage role="Admin" section="Teachers" />} />
-            <Route path="attendance" element={<PlaceholderPage role="Admin" section="Attendance" />} />
-            <Route path="fees" element={<AdminFeesDashboard/>} />
-            <Route path="subjects" element={<SubjectsPage />} />
-            <Route path='parents' element ={<ParentsPage/>}/>
-            <Route path="allteachers" element={<TeachersPage/>} />
-            <Route path="adminattendance" element={<AdminAttendance/>} />
-             <Route path='/admin/attendance/history/:studentId' element={<StudentAttendanceHistory />} />
-             <Route path="students/register" element={<RegisterStudent/>}/>
+          <Route path="/help-center" element={<HelpCenter />} />
 
-               <Route path="/admin/help-center" element={<AdminHelpCenter />} />
+          {/* Protected Routes */}
+          <Route element={<ProtectedRoute />}>
 
+            {/* Admin Routes */}
+            <Route element={<RoleRoute allowedRoles={['admin']} />}>
+              <Route path="/admin" element={<AdminLayout />}>
 
-        
-            
-            <Route path="reports" element={<PlaceholderPage role="Admin" section="Reports" />} />
-            <Route path="notifications" element={<AdminMyAnnouncements />} />
-            <Route
-  path="/admin/fees/:feeId"
-  element={<FeeDetailsPage />}
-/>
+                <Route path="dashboard" element={<AdminDashboard />} />
+                <Route path="students" element={<StudentsPage />} />
+                <Route path="semesters" element={<AdminSemesters />} />
+                <Route path="students/add" element={<AddStudent />} />
+                <Route path="students/edit/:id" element={<EditStudent />} />
+                <Route path="students/view/:id" element={<StudentDetails />} />
+                <Route path="/admin/parents/:parentId" element={<ParentDetailPage />} />
 
-            <Route path="/admin/AdminNotifications" element={<AdminNotifications />} />
-            <Route path="/admin/announcements/:id" element={<AnnouncementDetail />} />
+                <Route
+                  path="teachers"
+                  element={<PlaceholderPage role="Admin" section="Teachers" />}
+                />
 
-            <Route path="classes" element={<Classes/>} />
-             <Route path="classes/:id" element={<ClassDetailPage/>} />
-            
-            <Route path='Whitelist' element={<Whitelist role="Admin" section="Whitelist" />} />
-            <Route path="*" element={<Navigate to="dashboard" replace />} />
+                <Route
+                  path="attendance"
+                  element={<PlaceholderPage role="Admin" section="Attendance" />}
+                />
+
+                <Route path="fees" element={<AdminFeesDashboard />} />
+                <Route path="subjects" element={<SubjectsPage />} />
+                <Route path="parents" element={<ParentsPage />} />
+                <Route path="allteachers" element={<TeachersPage />} />
+                <Route path="adminattendance" element={<AdminAttendance />} />
+
+                <Route
+                  path="attendance/history/:studentId"
+                  element={<StudentAttendanceHistory />}
+                />
+
+                <Route
+                  path="students/register"
+                  element={<RegisterStudent />}
+                />
+
+                <Route
+                  path="help-center"
+                  element={<AdminHelpCenter />}
+                />
+
+                <Route
+                  path="reports"
+                  element={<PlaceholderPage role="Admin" section="Reports" />}
+                />
+
+                <Route
+                  path="notifications"
+                  element={<AdminMyAnnouncements />}
+                />
+
+                <Route
+                  path="fees/:feeId"
+                  element={<FeeDetailsPage />}
+                />
+
+                <Route
+                  path="AdminNotifications"
+                  element={<AdminNotifications />}
+                />
+
+                <Route
+                  path="announcements/:id"
+                  element={<AnnouncementDetail />}
+                />
+
+                <Route path="classes" element={<Classes />} />
+                <Route path="classes/:id" element={<ClassDetailPage />} />
+
+                <Route
+                  path="Whitelist"
+                  element={<Whitelist role="Admin" section="Whitelist" />}
+                />
+
+                <Route
+                  path="*"
+                  element={<Navigate to="dashboard" replace />}
+                />
+
+              </Route>
+
+              {/* Admin standalone routes */}
+              <Route path="/admin/students/add" element={<AddStudent />} />
+              <Route path="/students/import" element={<ImportStudents />} />
+            </Route>
+
+            {/* Teacher Routes */}
+            <Route element={<RoleRoute allowedRoles={['teacher']} />}>
+              <Route path="/teacher" element={<TeacherLayout />}>
+
+                <Route path="dashboard" element={<TeacherDashboard />} />
+                <Route path="classes" element={<TeacherClasses />} />
+                <Route path="attendance" element={<AttendanceMarking />} />
+                <Route path="grades" element={<TeacherGrading />} />
+
+                <Route
+                  path="report/:classId/:studentId"
+                  element={<TeacherStudentReport />}
+                />
+
+                <Route
+                  path="attendance/history/:studentId"
+                  element={<StudentAttendanceHistory />}
+                />
+
+                <Route
+                  path="notifications"
+                  element={<TeacherNotificationCenter />}
+                />
+
+                <Route
+                  path="announcement/:id"
+                  element={<TeacherAnnouncementDetails />}
+                />
+
+                <Route
+                  path="*"
+                  element={<Navigate to="dashboard" replace />}
+                />
+
+              </Route>
+            </Route>
+
+            {/* Parent Routes */}
+            <Route element={<RoleRoute allowedRoles={['parent']} />}>
+              <Route path="/parent" element={<ParentLayout />}>
+
+                <Route
+                  path="dashboard"
+                  element={<ParentDashboard />}
+                />
+
+                <Route
+                  path="student/:studentId/attendance"
+                  element={<ParentAttendance />}
+                />
+
+                <Route
+                  path="student/:studentId/fees"
+                  element={<ParentFees />}
+                />
+
+                <Route
+                  path="student/:studentId/reports"
+                  element={<ParentStudentReport />}
+                />
+
+                <Route
+                  path="notifications"
+                  element={<NotificationCenter />}
+                />
+
+                <Route
+                  path="announcement/:id"
+                  element={<AnnouncementDetails />}
+                />
+
+                <Route
+                  path="*"
+                  element={<Navigate to="dashboard" replace />}
+                />
+
+              </Route>
+            </Route>
+
           </Route>
+
+          {/* 404 */}
+          <Route path="*" element={<h1>404 - Page Not Found</h1>} />
+
+        </Routes>
+
+      {/* </ThemeProvider> */}
+    </ThemeContextProvider>
+  </ToastProvider>
+
  
-          {/* Admin student management */}
-          <Route path="/admin/students/add" element={<AddStudent />} />
-          <Route path="/students/import" element={<ImportStudents />} />
-        </Route>
-
-        {/* Teacher Routes */}
-        <Route element={<RoleRoute allowedRoles={['teacher']} />}>
-          <Route path="/teacher" element={<TeacherLayout />}>
-            <Route path="dashboard" element={<TeacherDashboard />} />
-            <Route path="classes" element={<TeacherClasses/>} />
-            <Route path="attendance" element={<AttendanceMarking/>} />
-            <Route path="grades" element={<TeacherGrading/>} />
-            <Route path="/teacher/report/:classId/:studentId" element={<TeacherStudentReport/>} />
-             <Route path="/teacher/attendance/history/:studentId"   element={<StudentAttendanceHistory />} />
-  
-
-
-            {/* <Route path="notifications" element={<PlaceholderPage role="Teacher" section="Notifications" />} /> */}
-            <Route path="notifications" element={<TeacherNotificationCenter />} />
-<Route path="announcement/:id" element={<TeacherAnnouncementDetails />} />
-            <Route path="*" element={<Navigate to="dashboard" replace />} />
-          </Route>
-        </Route>
-
-
-
-        {/* Parent Routes */}
-        <Route element={<RoleRoute allowedRoles={['parent']} />}>
-          <Route path="/parent" element={<ParentLayout />}>
-            <Route path="dashboard" element={<ParentDashboard />} />
-            {/* <Route path="attendance" element={<ParentAttendance/>} /> */}
-            <Route path="/parent/student/:studentId/attendance" element={<ParentAttendance />} />
-
-
-            {/* <Route path="fees" element={<PlaceholderPage role="Parent" section="Fees" />} /> */}
-            <Route path="student/:studentId/fees" element={<ParentFees/>} />
-            <Route path="student/:studentId/reports" element={<ParentStudentReport/>} />
-            <Route path="notifications" element={<NotificationCenter />} />
-                <Route path="/parent/announcement/:id" element={<AnnouncementDetails />} />
-            
-            <Route path="*" element={<Navigate to="dashboard" replace />} />
-          </Route>
-        </Route>
-      </Route>
-
-      {/* 404 */}
-      <Route path="*" element={<h1>404 - Page Not Found</h1>} />
-    </Routes>
-    // </ThemeProvider>
   );
 };
 
@@ -198,14 +295,112 @@ export default App;
 
 
 
-// import { lightTheme, darkTheme } from "./theme";
 
-// const App = () => {
-//   const [darkMode, setDarkMode] = useState(false);
+//    <ToastProvider>
+     
+//     <ThemeContextProvider>
 
-//   return (
-//     <ThemeProvider theme={darkMode ? darkTheme : lightTheme}>
-//       <YourApp />
-//     </ThemeProvider>
-//   );
-// };
+//       {/* Public Routes */}
+//       <Route path="/login" element={<Login />} />
+//       <Route path="/register" element={<Register />} />
+//       <Route path="/forgot-password" element={<ForgotPassword />} />
+//       <Route path="/reset-password" element={<ResetPassword />} />
+//       <Route path="/" element={<Navigate to="/login" replace />} />
+
+//       <Route path="/help-center" element={<HelpCenter />} />
+
+//       {/* Protected Routes */}
+//       <Route element={<ProtectedRoute />}>
+//         {/* Admin Routes */}
+//         <Route element={<RoleRoute allowedRoles={['admin']} />}>
+//           <Route path="/admin" element={<AdminLayout />}>
+//             <Route path="dashboard" element={<AdminDashboard />} />
+//             <Route path="students" element={<StudentsPage/>} />
+// <Route path="semesters" element={<AdminSemesters />} />
+
+//             <Route path="students/add" element={<AddStudent/>} />
+//             <Route path="students/edit/:id" element={<EditStudent/>} />
+//              <Route path="students/view/:id" element={<StudentDetails/>} />
+//             <Route path="teachers" element={<PlaceholderPage role="Admin" section="Teachers" />} />
+//             <Route path="attendance" element={<PlaceholderPage role="Admin" section="Attendance" />} />
+//             <Route path="fees" element={<AdminFeesDashboard/>} />
+//             <Route path="subjects" element={<SubjectsPage />} />
+//             <Route path='parents' element ={<ParentsPage/>}/>
+//             <Route path="allteachers" element={<TeachersPage/>} />
+//             <Route path="adminattendance" element={<AdminAttendance/>} />
+//              <Route path='/admin/attendance/history/:studentId' element={<StudentAttendanceHistory />} />
+//              <Route path="students/register" element={<RegisterStudent/>}/>
+
+//                <Route path="/admin/help-center" element={<AdminHelpCenter />} />
+
+
+        
+            
+//             <Route path="reports" element={<PlaceholderPage role="Admin" section="Reports" />} />
+//             <Route path="notifications" element={<AdminMyAnnouncements />} />
+//             <Route
+//   path="/admin/fees/:feeId"
+//   element={<FeeDetailsPage />}
+// />
+
+//             <Route path="/admin/AdminNotifications" element={<AdminNotifications />} />
+//             <Route path="/admin/announcements/:id" element={<AnnouncementDetail />} />
+
+//             <Route path="classes" element={<Classes/>} />
+//              <Route path="classes/:id" element={<ClassDetailPage/>} />
+            
+//             <Route path='Whitelist' element={<Whitelist role="Admin" section="Whitelist" />} />
+//             <Route path="*" element={<Navigate to="dashboard" replace />} />
+//           </Route>
+ 
+//           {/* Admin student management */}
+//           <Route path="/admin/students/add" element={<AddStudent />} />
+//           <Route path="/students/import" element={<ImportStudents />} />
+//         </Route>
+
+//         {/* Teacher Routes */}
+//         <Route element={<RoleRoute allowedRoles={['teacher']} />}>
+//           <Route path="/teacher" element={<TeacherLayout />}>
+//             <Route path="dashboard" element={<TeacherDashboard />} />
+//             <Route path="classes" element={<TeacherClasses/>} />
+//             <Route path="attendance" element={<AttendanceMarking/>} />
+//             <Route path="grades" element={<TeacherGrading/>} />
+//             <Route path="/teacher/report/:classId/:studentId" element={<TeacherStudentReport/>} />
+//              <Route path="/teacher/attendance/history/:studentId"   element={<StudentAttendanceHistory />} />
+  
+
+
+//             {/* <Route path="notifications" element={<PlaceholderPage role="Teacher" section="Notifications" />} /> */}
+//             <Route path="notifications" element={<TeacherNotificationCenter />} />
+// <Route path="announcement/:id" element={<TeacherAnnouncementDetails />} />
+//             <Route path="*" element={<Navigate to="dashboard" replace />} />
+//           </Route>
+//         </Route>
+
+
+
+//         {/* Parent Routes */}
+//         <Route element={<RoleRoute allowedRoles={['parent']} />}>
+//           <Route path="/parent" element={<ParentLayout />}>
+//             <Route path="dashboard" element={<ParentDashboard />} />
+//             {/* <Route path="attendance" element={<ParentAttendance/>} /> */}
+//             <Route path="/parent/student/:studentId/attendance" element={<ParentAttendance />} />
+
+
+//             {/* <Route path="fees" element={<PlaceholderPage role="Parent" section="Fees" />} /> */}
+//             <Route path="student/:studentId/fees" element={<ParentFees/>} />
+//             <Route path="student/:studentId/reports" element={<ParentStudentReport/>} />
+//             <Route path="notifications" element={<NotificationCenter />} />
+//                 <Route path="/parent/announcement/:id" element={<AnnouncementDetails />} />
+            
+//             <Route path="*" element={<Navigate to="dashboard" replace />} />
+//           </Route>
+//         </Route>
+//       </Route>
+
+//       {/* 404 */}
+//       <Route path="*" element={<h1>404 - Page Not Found</h1>} />
+
+//     </Routes>);
+//     </ThemeContextProvider>
+//     </ToastProvider>

@@ -4,8 +4,8 @@
 
 const pool = require("../config/db");
 
-  // const sendNotification = require('../utils/sendNotification');
-  const { sendNotification } = require('../utils/sendNotification');
+// const sendNotification = require('../utils/sendNotification');
+const { sendNotification } = require('../utils/sendNotification');
 
 
 /* =====================================================
@@ -119,161 +119,7 @@ RETURNING *
     res.status(500).json({ message: "Server error" });
   }
 };
-/* =====================================================
-   ADMIN: RECORD PAYMENT
-===================================================== */
 
-
-// exports.recordPayment = async (req, res) => {
-//   try {
-//     const { fee_id, amount, metadata } = req.body;
-//     const paidBy = req.user.id;
-
-//     if (!fee_id || !amount) {
-//       return res
-//         .status(400)
-//         .json({ message: "fee_id and amount are required" });
-//     }
-
-//     const feeResult = await pool.query(
-//       `SELECT * FROM fees WHERE id = $1`,
-//       [fee_id]
-//     );
-
-//     if (feeResult.rows.length === 0) {
-//       return res.status(404).json({ message: "Fee record not found" });
-//     }
-
-//     const fee = feeResult.rows[0];
-//     const newPaid = Number(fee.amount_paid) + Number(amount);
-//     const balance = Number(fee.total_due) - newPaid;
-
-//     let status = "pending";
-//     if (balance <= 0) status = "paid";
-//     else if (newPaid > 0) status = "partial";
-
-//     await pool.query(
-//       `INSERT INTO fee_payments (fee_id, amount, paid_by, metadata)
-//        VALUES ($1, $2, $3, $4)`,
-//       [fee_id, amount, paidBy, metadata || {}]
-//     );
-
-//     const updated = await pool.query(
-//       `UPDATE fees
-//        SET amount_paid = $1,
-//            status = $2,
-//            last_updated = NOW()
-//        WHERE id = $3
-//        RETURNING *`,
-//       [newPaid, status, fee_id]
-//     );
-
-//     res.status(200).json({
-//       message: "Payment recorded successfully",
-//       fee: updated.rows[0],
-//       outstanding_balance: balance > 0 ? balance : 0,
-//       credit: balance < 0 ? Math.abs(balance) : 0,
-//     });
-//   } catch (error) {
-//     console.error("❌ Payment error:", error);
-//     res.status(500).json({ message: "Server error" });
-//   }
-
-
-// exports.recordPayment = async (req, res) => {
-//   try {
-//     const { fee_id, amount, metadata } = req.body;
-//     const paidBy = req.user.id;
-
-//     if (!fee_id || !amount) {
-//       return res.status(400).json({
-//         message: "fee_id and amount are required",
-//       });
-//     }
-
-//     // 1. Get fee
-//     const feeResult = await pool.query(
-//       `SELECT * FROM fees WHERE id = $1`,
-//       [fee_id]
-//     );
-
-//     if (feeResult.rows.length === 0) {
-//       return res.status(404).json({ message: "Fee record not found" });
-//     }
-
-//     const fee = feeResult.rows[0];
-
-//     // 2. Calculate new values
-//     const newPaid = Number(fee.amount_paid || 0) + Number(amount);
-//     const balance = Number(fee.total_due || 0) - newPaid;
-
-//     let status = "pending";
-//     if (balance <= 0) status = "paid";
-//     else if (newPaid > 0) status = "partial";
-
-//     // 3. Save payment
-//     await pool.query(
-//       `
-//       INSERT INTO fee_payments (fee_id, amount, paid_by, metadata)
-//       VALUES ($1, $2, $3, $4)
-//       `,
-//       [fee_id, amount, paidBy, metadata || {}]
-//     );
-
-//     // 4. Update fee
-//     const updated = await pool.query(
-//       `
-//       UPDATE fees
-//       SET amount_paid = $1,
-//           status = $2,
-//           last_updated = NOW()
-//       WHERE id = $3
-//       RETURNING *
-//       `,
-//       [newPaid, status, fee_id]
-//     );
-
-//     // 5. GET STUDENT (FIXED)
-//     const studentResult = await pool.query(
-//       `SELECT parent_id FROM students WHERE id = $1`,
-//       [fee.student_id]
-//     );
-
-//     const parentId = studentResult.rows[0]?.parent_id;
-
-//     // 6. SEND NOTIFICATION (SAFE INSIDE TRY)
-//     if (parentId) {
-//       await sendNotification({
-//         title: balance > 0 ? "Fee Reminder" : "Payment Received",
-//         message:
-//           balance > 0
-//             ? `Outstanding balance: GHS ${balance.toFixed(2)}`
-//             : `Payment of GHS ${amount} received successfully.`,
-//         type: "fee",
-//         target_user_id: parentId,
-//         created_by: paidBy,
-//         priority: balance > 0 ? "normal" : "low",
-//         metadata: {
-//           fee_id,
-//           amount,
-//           term: fee.term,
-//         },
-//       });
-//     }
-
-//     // 7. RESPONSE
-//     return res.status(200).json({
-//       message: "Payment recorded successfully",
-//       fee: updated.rows[0],
-//       outstanding_balance: Math.max(balance, 0),
-//       credit: balance < 0 ? Math.abs(balance) : 0,
-//     });
-
-//   } catch (error) {
-//     console.error("❌ Payment error:", error);
-//     return res.status(500).json({ message: "Server error" });
-//   }
-// };
 
 exports.recordPayment = async (req, res) => {
   try {
@@ -412,133 +258,93 @@ exports.getAllFees = async (req, res) => {
 };
 
 
-/* =====================================================
-   PARENT: VIEW CHILD FEES
-===================================================== */
+
+
+
 // exports.getParentFeeSummary = async (req, res) => {
 //   try {
 //     const { student_id } = req.params;
 
 //     const { rows } = await pool.query(
-     
 //       `
 //       SELECT
-//   id,
-//   term,
-//   total_due,
-//   amount_paid,
-//   notes,
-//   due_date,
+//         f.id,
+//         f.term,
+//         f.total_due,
+//         f.amount_paid,
+//         f.due_date,
 
-//   (total_due - amount_paid) AS outstanding_balance,
+//         -- GET NOTE FROM PAYMENT METADATA
+//         fp.metadata->>'note' AS notes,
 
-//   CASE
-//     WHEN amount_paid > total_due
-//     THEN (amount_paid - total_due)
-//     ELSE 0
-//   END AS credit,
+//         (f.total_due - f.amount_paid) AS outstanding_balance,
 
-//   status,
-//   last_updated
+//         CASE
+//           WHEN f.amount_paid > f.total_due
+//           THEN (f.amount_paid - f.total_due)
+//           ELSE 0
+//         END AS credit,
 
-// FROM fees
-// WHERE student_id = $1
-// ORDER BY last_updated DESC
-//       `
+//         f.status,
+//         f.last_updated
+
+//       FROM fees f
+
+//       LEFT JOIN fee_payments fp
+//       ON fp.fee_id = f.id
+
+//       WHERE f.student_id = $1
+
+//       ORDER BY f.last_updated DESC
+//       `,
 //       [student_id]
 //     );
 
 //     res.status(200).json(rows);
-//   } catch (error) {
-//     console.error("❌ Parent fee error:", error);
-//     res.status(500).json({ message: "Server error" });
-//   }
-// };
-
-
-// exports.getParentFeeSummary = async (req, res) => {
-//   try {
-//     const { student_id } = req.params;
-
-//     const { rows } = await pool.query(
-//       `
-//       SELECT
-//         id,
-//         term,
-//         total_due,
-//         amount_paid,
-//         notes,
-    
-//         due_date,
-
-//         (total_due - amount_paid) AS outstanding_balance,
-
-//         CASE
-//           WHEN amount_paid > total_due
-//           THEN (amount_paid - total_due)
-//           ELSE 0
-//         END AS credit,
-
-//         status,
-//         last_updated
-
-//       FROM fees
-//       WHERE student_id = $1
-//       ORDER BY last_updated DESC
-//       `,
-//       [student_id] // ← COMMA WAS MISSING BEFORE THIS
-//     );
-
-//     res.status(200).json(rows);
 
 //   } catch (error) {
 //     console.error("❌ Parent fee error:", error);
 //     res.status(500).json({ message: "Server error" });
 //   }
 // };
-
 
 
 
 exports.getParentFeeSummary = async (req, res) => {
   try {
     const { student_id } = req.params;
+    const { semesterId } = req.query;  // ← add this
 
-    const { rows } = await pool.query(
-      `
+    let query = `
       SELECT
         f.id,
         f.term,
         f.total_due,
         f.amount_paid,
         f.due_date,
-
-        -- GET NOTE FROM PAYMENT METADATA
         fp.metadata->>'note' AS notes,
-
         (f.total_due - f.amount_paid) AS outstanding_balance,
-
         CASE
-          WHEN f.amount_paid > f.total_due
-          THEN (f.amount_paid - f.total_due)
+          WHEN f.amount_paid > f.total_due THEN (f.amount_paid - f.total_due)
           ELSE 0
         END AS credit,
-
         f.status,
         f.last_updated
-
       FROM fees f
-
-      LEFT JOIN fee_payments fp
-      ON fp.fee_id = f.id
-
+      LEFT JOIN fee_payments fp ON fp.fee_id = f.id
       WHERE f.student_id = $1
+    `;
 
-      ORDER BY f.last_updated DESC
-      `,
-      [student_id]
-    );
+    const params = [student_id];
 
+    if (semesterId) {
+      params.push(semesterId);
+      query += ` AND f.semester_id = $${params.length}`;
+    }
+
+    query += ` ORDER BY f.last_updated DESC`;
+
+    const { rows } = await pool.query(query, params);
     res.status(200).json(rows);
 
   } catch (error) {
@@ -622,9 +428,9 @@ exports.deleteFee = async (req, res) => {
     });
   } catch (error) {
     console.error("❌ Delete fee error:", error);
-    res.status(500).json({ 
+    res.status(500).json({
       message: "Server error while deleting fee record",
-      error: error.message 
+      error: error.message
     });
   }
 };
@@ -637,42 +443,30 @@ exports.getStudentFees = async (req, res) => {
     const { id: studentId } = req.params;
 
 
-//     SELECT 
-//   f.id,
-//   CONCAT(s.first_name, ' ', s.last_name) AS student_name,
-//   COALESCE(c.name, s_class.name, 'No Class Assigned') AS class_name,
-//   f.term,
-//   f.total_due,
-//   f.amount_paid,
-//   (f.total_due - f.amount_paid) AS outstanding_balance,
-//   CASE 
-//     WHEN f.amount_paid > f.total_due THEN (f.amount_paid - f.total_due)
-//     ELSE 0 
-//   END AS credit,
-//   f.status,
-//   f.due_date,
-//   f.last_updated
-// FROM fees f
+
 
     const query = `
-     SELECT 
+SELECT 
   f.id,
   CONCAT(s.first_name, ' ', s.last_name) AS student_name,
-  COALESCE(c.name, s_class.name, 'No Class Assigned') AS class_name,
+  COALESCE(c.name, 'No Class Assigned') AS class_name,
   f.term,
   f.total_due,
   f.amount_paid,
-  (f.total_due - f.amount_paid) AS outstanding_balance,
+  (COALESCE(f.total_due,0) - COALESCE(f.amount_paid,0)) AS outstanding_balance,
   CASE 
-    WHEN f.amount_paid > f.total_due THEN (f.amount_paid - f.total_due)
+    WHEN COALESCE(f.amount_paid,0) > COALESCE(f.total_due,0)
+    THEN (COALESCE(f.amount_paid,0) - COALESCE(f.total_due,0))
     ELSE 0 
   END AS credit,
   f.status,
   f.due_date,
   f.last_updated
 FROM fees f
-    `;
-
+JOIN students s ON s.id = f.student_id
+LEFT JOIN classes c ON c.id = f.class_id
+WHERE f.student_id = $1
+`;
     const { rows } = await pool.query(query, [studentId]);
 
     res.status(200).json({
@@ -687,109 +481,12 @@ FROM fees f
 
 
 
-// /* =====================================================
-//    ADMIN: GET SINGLE FEE DETAILS
-// ===================================================== */
-// exports.getFeeDetails = async (req, res) => {
-//   try {
-//     const { fee_id } = req.params;
-
-//     const feeQuery = `
-//       SELECT
-//         f.id,
-//         f.term,
-//         f.total_due,
-//         f.amount_paid,
-//         f.notes,
-//         f.due_date,
-//         f.status,
-//         f.last_updated,
-//         f.created_by,
-
-//         CONCAT(s.first_name, ' ', s.last_name) AS student_name,
-//         s.admission_no,
-
-//         COALESCE(c.name, 'No Class') AS class_name,
-
-//         CONCAT(u.first_name, ' ', u.last_name) AS created_by_name,
-
-//         (f.total_due - f.amount_paid) AS outstanding_balance,
-
-//         CASE
-//           WHEN f.amount_paid > f.total_due
-//           THEN (f.amount_paid - f.total_due)
-//           ELSE 0
-//         END AS credit
-
-//       FROM fees f
-
-//       JOIN students s
-//       ON s.id = f.student_id
-
-//       LEFT JOIN classes c
-//       ON c.id = f.class_id
-
-//       LEFT JOIN users u
-//       ON u.id = f.created_by
-
-//       WHERE f.id = $1
-//     `;
-
-//     const feeResult = await pool.query(
-//       feeQuery,
-//       [fee_id]
-//     );
-
-//     if (feeResult.rows.length === 0) {
-//       return res.status(404).json({
-//         message: "Fee not found",
-//       });
-//     }
-
-//     const paymentsResult = await pool.query(
-//       `
-//       SELECT
-//         fp.id,
-//         fp.amount,
-//         fp.metadata,
-//         fp.created_at,
-
-//         CONCAT(u.first_name, ' ', u.last_name)
-//         AS paid_by_name
-
-//       FROM fee_payments fp
-
-//       LEFT JOIN users u
-//       ON u.id = fp.paid_by
-
-//       WHERE fp.fee_id = $1
-
-//       ORDER BY fp.created_at DESC
-//       `,
-//       [fee_id]
-//     );
-
-//     res.status(200).json({
-//       fee: feeResult.rows[0],
-//       payments: paymentsResult.rows,
-//     });
-
-//   } catch (error) {
-//     console.error(error);
-
-//     res.status(500).json({
-//       message: "Server error",
-//     });
-//   }
-// };
-
-
 exports.getFeeDetails = async (req, res) => {
   try {
     const { fee_id } = req.params;
 
     const feeResult = await pool.query(
-  `
+      `
   SELECT
     f.*,
     CONCAT(s.first_name, ' ', s.last_name) AS student_name,
@@ -811,8 +508,8 @@ exports.getFeeDetails = async (req, res) => {
   LEFT JOIN users u ON u.id = f.created_by
   WHERE f.id = $1
   `,
-  [fee_id]
-);
+      [fee_id]
+    );
     if (feeResult.rows.length === 0) {
       return res.status(404).json({ message: "Fee not found" });
     }

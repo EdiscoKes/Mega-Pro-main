@@ -118,7 +118,14 @@ const Spinner = () => (
     display: "flex",
     justifyContent: "center",
     alignItems: "center",
-    height: "100vh"
+    height: "100vh",
+    
+    position:"fixed",
+    inset: 0,
+    width: '100vw'
+
+  
+
   }}>
     <div style={{
       border: "4px solid rgba(0,0,0,0.1)",

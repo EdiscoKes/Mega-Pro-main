@@ -112,12 +112,25 @@ exports.getTeacherClasses = async (req, res) => {
 
 
 
+// exports.getSemesters = async (req, res) => {
+//   try {
+//     const result = await pool.query(
+//       `SELECT id, name FROM semesters ORDER BY created_at ASC`
+//     );
+
+//     res.json(result.rows);
+//   } catch (err) {
+//     console.error(err);
+//     res.status(500).json({ error: "Failed to fetch semesters" });
+//   }
+// };
+
+
 exports.getSemesters = async (req, res) => {
   try {
     const result = await pool.query(
-      `SELECT id, name FROM semesters ORDER BY created_at ASC`
+      `SELECT id, name, is_active FROM semesters ORDER BY created_at ASC`
     );
-
     res.json(result.rows);
   } catch (err) {
     console.error(err);
@@ -222,7 +235,7 @@ exports.saveGrades = async (req, res) => {
     }
 
     for (const student of students) {
-      for (const component of ["midterm","project","classwork","homework","finalExam"]) {
+      for (const component of ["midterm", "project", "classwork", "homework", "finalExam"]) {
 
         await client.query(
           `INSERT INTO grading_grades (

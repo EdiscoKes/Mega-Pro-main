@@ -1,34 +1,3 @@
-// // import { StrictMode } from 'react'
-// // import { createRoot } from 'react-dom/client'
-// // import './index.css'
-// // import App from './App.jsx'
-
-// // createRoot(document.getElementById('root')).render(
-// //   <StrictMode>
-// //     <App />
-// //   </StrictMode>,
-// // )
-
-
-// import React from 'react';
-// import ReactDOM from 'react-dom/client';
-// import App from './App.jsx';
-// import { ThemeContextProvider } from './context/ThemeContext';
-// import { AuthProvider,AuthContext } from './pages/Auth/AuthContext.jsx';
-// import ErrorBoundary from './components/ErrorBoundary.jsx';
-
-// ReactDOM.createRoot(document.getElementById('root')).render(
-//   <React.StrictMode>
-//     <ErrorBoundary>
-//     <AuthProvider>
-//     <ThemeContextProvider>
-//       <App />
-//     </ThemeContextProvider>
-//     </AuthProvider>
-//     </ErrorBoundary>
-//   </React.StrictMode>,
-// );
-
 
 
 

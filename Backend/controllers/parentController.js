@@ -100,8 +100,8 @@ exports.getStudentProfileForParent = async (req, res) => {
     );
 
     if (result.rows.length === 0) {
-      return res.status(403).json({ 
-        message: "Student not found or you do not have permission to view this child" 
+      return res.status(403).json({
+        message: "Student not found or you do not have permission to view this child"
       });
     }
 
@@ -113,78 +113,6 @@ exports.getStudentProfileForParent = async (req, res) => {
 };
 
 
-
-
-// exports.getWardAcademicReport = async (req, res) => {
-//   const { studentId } = req.params;
-//   const parentId = req.user.id;
-
-//   try {
-//     // 1. Verify ownership + get class_id
-//     const ownership = await pool.query(
-//       `SELECT 
-//          s.class_id,
-//          CONCAT(s.first_name, ' ', s.last_name) AS student_name
-//        FROM students s
-//        WHERE s.id = $1 AND s.parent_id = $2`,
-//       [studentId, parentId]
-      
-//     );
-
-//     if (ownership.rows.length === 0) {
-//       return res.status(403).json({ message: "Not your child or student not found" });
-//     }
-
-//     const { class_id } = ownership.rows[0];
-
-//     // 2. Reuse your existing homeroom report logic
-//     // (adapt getStudentHomeroomReport logic here – simplified version)
-
-//     const reportData = await pool.query(
-//       `SELECT 
-//          gc.subject, 
-//          gg.component, 
-//          gg.score
-//        FROM grading_classes gc
-//        JOIN grading_grades gg ON gc.id = gg.class_id
-//        JOIN grading_students gs ON gs.id = gg.student_id
-//        WHERE gc.class_id = $1 
-//          AND gs.student_id = $2`,
-//       [class_id, studentId]
-//     );
-
-//     // 3. Group into subjects (same as your teacher function)
-//     const subjectMap = {};
-
-//     reportData.rows.forEach(row => {
-//       if (!subjectMap[row.subject]) {
-//         subjectMap[row.subject] = {
-//           subject: row.subject,
-//           midterm: 0, project: 0, classwork: 0, homework: 0, finalExam: 0
-//         };
-//       }
-//       if (['midterm','project','classwork','homework','finalExam'].includes(row.component)) {
-//         subjectMap[row.subject][row.component] = Number(row.score) || 0;
-//       }
-//     });
-
-//     const subjects = Object.values(subjectMap).map(s => {
-//       const total = s.midterm + s.project + s.classwork + s.homework + s.finalExam;
-//       const average = total / 5;
-//       return {
-//         ...s,
-//         total,
-//         average: average.toFixed(1),
-//         letterGrade: getLetterGrade(average)  // copy your helper function here
-//       };
-//     });
-
-//     res.json({ subjects });
-//   } catch (err) {
-//     console.error("Parent report error:", err);
-//     res.status(500).json({ message: "Failed to load report" });
-//   }
-// };
 
 
 
@@ -200,11 +128,33 @@ exports.getWardAcademicReport = async (req, res) => {
   try {
 
     // ✅ Semester required
-    if (!semesterId) {
-      return res.status(400).json({
-        message: "semesterId is required"
-      });
+    // if (!semesterId) {
+    //   return res.status(400).json({
+    //     message: "semesterId is required"
+    //   });
+    // }
+
+    // ✅ Auto use active semester if none provided
+    let activeSemesterId = semesterId;
+
+    if (!activeSemesterId) {
+
+      const activeSemester = await pool.query(`
+    SELECT id
+    FROM semesters
+    WHERE is_active = true
+    LIMIT 1
+  `);
+
+      if (activeSemester.rows.length === 0) {
+        return res.status(400).json({
+          message: "No active semester found"
+        });
+      }
+
+      activeSemesterId = activeSemester.rows[0].id;
     }
+
 
     /* =========================================
        VERIFY PARENT OWNS CHILD
@@ -288,9 +238,15 @@ exports.getWardAcademicReport = async (req, res) => {
 
       ORDER BY gc.subject ASC
       `,
+      // [
+      //   studentId,
+      //   semesterId,
+      //   classId
+      // ]
+
       [
         studentId,
-        semesterId,
+        activeSemesterId,   // ✅ use the resolved value
         classId
       ]
     );
@@ -373,19 +329,25 @@ exports.getWardAcademicReport = async (req, res) => {
        RESPONSE
     ========================================= */
 
+    // res.json({
+
+    //   student_name:
+    //     studentData.student_name,
+
+    //   class_name:
+    //     studentData.class_name,
+
+    //   semester_id:
+    //     semesterId,
+
+    //   subjects
+
+    // });
     res.json({
-
-      student_name:
-        studentData.student_name,
-
-      class_name:
-        studentData.class_name,
-
-      semester_id:
-        semesterId,
-
+      student_name: studentData.student_name,
+      class_name: studentData.class_name,
+      semester_id: activeSemesterId,   // ✅ not semesterId
       subjects
-
     });
 
   } catch (err) {
@@ -440,5 +402,135 @@ exports.getParentProfile = async (req, res) => {
   } catch (err) {
     console.error("Profile fetch error:", err);
     res.status(500).json({ message: "Server error" });
+  }
+};
+
+
+
+
+/* =========================================================
+   GET SINGLE PARENT WITH WARDS
+   GET /api/parents/:parentId
+========================================================= */
+
+exports.getParentById = async (req, res) => {
+  const { parentId } = req.params;
+
+  try {
+    // Get parent
+    const parentResult = await pool.query(
+      `
+      SELECT
+        id,
+        first_name,
+        last_name,
+        email,
+        phone,
+        profile_picture_url
+      FROM users
+      WHERE id = $1
+        AND role = 'parent'
+      LIMIT 1
+      `,
+      [parentId]
+    );
+
+    if (parentResult.rows.length === 0) {
+      return res.status(404).json({
+        message: "Parent not found"
+      });
+    }
+
+    const parent = parentResult.rows[0];
+
+    // Get wards
+    const wardsResult = await pool.query(
+      `
+      SELECT
+        s.id,
+        s.first_name,
+        s.last_name,
+        s.admission_no,
+
+        c.name AS class_name,
+        c.class_code
+
+      FROM students s
+
+      LEFT JOIN class_roster cr
+        ON cr.student_id = s.id
+       AND cr.left_date IS NULL
+
+      LEFT JOIN classes c
+        ON c.id = cr.class_id
+
+      WHERE s.parent_id = $1
+
+      ORDER BY s.first_name ASC
+      `,
+      [parentId]
+    );
+
+    parent.wards = wardsResult.rows || [];
+
+    res.json(parent);
+
+  } catch (error) {
+    console.error("Get parent by ID error:", error);
+
+    res.status(500).json({
+      message: "Server error"
+    });
+  }
+};
+
+
+/* =========================================================
+   DELETE PARENT
+   DELETE /api/parents/:parentId
+========================================================= */
+
+exports.deleteParent = async (req, res) => {
+  const { parentId } = req.params;
+
+  try {
+
+    // unlink students first
+    await pool.query(
+      `
+      UPDATE students
+      SET parent_id = NULL
+      WHERE parent_id = $1
+      `,
+      [parentId]
+    );
+
+    // delete parent user
+    const deleted = await pool.query(
+      `
+      DELETE FROM users
+      WHERE id = $1
+        AND role = 'parent'
+      RETURNING id
+      `,
+      [parentId]
+    );
+
+    if (deleted.rows.length === 0) {
+      return res.status(404).json({
+        message: "Parent not found"
+      });
+    }
+
+    res.json({
+      message: "Parent deleted successfully"
+    });
+
+  } catch (error) {
+    console.error("Delete parent error:", error);
+
+    res.status(500).json({
+      message: "Server error"
+    });
   }
 };
