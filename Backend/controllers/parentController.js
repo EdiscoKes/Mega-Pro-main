@@ -534,3 +534,181 @@ exports.deleteParent = async (req, res) => {
     });
   }
 };
+
+
+
+
+
+////////////////////////////////Admin
+
+exports.getStudentProfileForAdmin = async (req, res) => {
+  const { studentId } = req.params;
+
+  try {
+    const result = await pool.query(
+      `SELECT
+         s.id,
+         s.first_name,
+         s.last_name,
+        
+         c.name AS class_name
+       FROM students s
+       LEFT JOIN class_roster cr
+         ON cr.student_id = s.id AND cr.left_date IS NULL
+       LEFT JOIN classes c
+         ON c.id = cr.class_id
+       WHERE s.id = $1
+       LIMIT 1`,
+      [studentId]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({ message: 'Student not found' });
+    }
+
+    res.json(result.rows[0]);
+  } catch (err) {
+    console.error('Admin student profile error:', err);
+    res.status(500).json({ message: 'Failed to load student profile' });
+  }
+};
+
+// GET /api/admin/students/:studentId/report?semesterId=...
+exports.getStudentAcademicReportForAdmin = async (req, res) => {
+  const { studentId } = req.params;
+  const { semesterId } = req.query;
+
+  try {
+    // Resolve semester — use provided or fall back to active
+    let activeSemesterId = semesterId;
+    if (!activeSemesterId) {
+      const active = await pool.query(
+        `SELECT id FROM semesters WHERE is_active = true LIMIT 1`
+      );
+      if (active.rows.length === 0) {
+        return res.status(400).json({ message: 'No active semester found' });
+      }
+      activeSemesterId = active.rows[0].id;
+    }
+
+    // Get the student's current class
+    const classResult = await pool.query(
+      `SELECT cr.class_id
+       FROM class_roster cr
+       WHERE cr.student_id = $1 AND cr.left_date IS NULL
+       LIMIT 1`,
+      [studentId]
+    );
+
+    if (classResult.rows.length === 0) {
+      return res.json({ subjects: [] });
+    }
+
+    const classId = classResult.rows[0].class_id;
+
+    // Fetch grade components
+    const reportData = await pool.query(
+      `SELECT
+         gc.subject,
+         gg.component,
+         gg.score
+       FROM grading_classes gc
+       JOIN grading_grades gg ON gc.id = gg.class_id
+       JOIN grading_students gs ON gs.id = gg.student_id
+       WHERE gs.student_id = $1
+         AND gg.semester_id = $2
+         AND gc.class_id = $3
+       ORDER BY gc.subject ASC`,
+      [studentId, activeSemesterId, classId]
+    );
+
+    // Group by subject
+    const subjectMap = {};
+    reportData.rows.forEach((row) => {
+      if (!subjectMap[row.subject]) {
+        subjectMap[row.subject] = {
+          subject: row.subject,
+          midterm: 0, project: 0, classwork: 0, homework: 0, finalExam: 0,
+        };
+      }
+      if (['midterm', 'project', 'classwork', 'homework', 'finalExam'].includes(row.component)) {
+        subjectMap[row.subject][row.component] = Number(row.score) || 0;
+      }
+    });
+
+    // Calculate totals
+    const subjects = Object.values(subjectMap).map((s) => {
+      const total = s.midterm + s.project + s.classwork + s.homework + s.finalExam;
+      const average = total / 5;
+      return { ...s, total, average: average.toFixed(1), letterGrade: getLetterGrade(average) };
+    });
+
+    res.json({ subjects, semester_id: activeSemesterId });
+  } catch (err) {
+    console.error('Admin report error:', err);
+    res.status(500).json({ message: 'Failed to load report' });
+  }
+};
+
+
+
+
+/* =========================================================
+   UPDATE PARENT
+   PUT /api/parents/:parentId
+========================================================= */
+
+exports.updateParent = async (req, res) => {
+  const { parentId } = req.params;
+  const { first_name, last_name, email, phone } = req.body;
+
+  try {
+    // Basic validation
+    if (!first_name || !last_name || !email) {
+      return res.status(400).json({
+        message: "First name, last name, and email are required"
+      });
+    }
+
+    const result = await pool.query(
+      `
+      UPDATE users
+      SET 
+        first_name = $1,
+        last_name = $2,
+        email = $3,
+        phone = $4,
+        updated_at = CURRENT_TIMESTAMP
+      WHERE id = $5 
+        AND role = 'parent'
+      RETURNING 
+        id, 
+        first_name, 
+        last_name, 
+        email, 
+        phone,
+        profile_picture_url
+      `,
+      [first_name.trim(), last_name.trim(), email.trim(), phone || null, parentId]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({ message: "Parent not found" });
+    }
+
+    res.json({
+      message: "Parent updated successfully",
+      parent: result.rows[0]
+    });
+
+  } catch (error) {
+    console.error("Update parent error:", error);
+
+    // Handle unique constraint violations (e.g. duplicate email)
+    if (error.code === '23505') {
+      return res.status(409).json({ message: "Email already in use" });
+    }
+
+    res.status(500).json({ message: "Server error" });
+  }
+};

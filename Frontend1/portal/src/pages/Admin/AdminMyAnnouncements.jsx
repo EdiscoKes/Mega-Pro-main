@@ -237,6 +237,101 @@ const PRIORITY = {
   low: { bg: 'rgba(16,185,129,0.08)', border: 'rgba(16,185,129,0.25)', label: '#10b981', text: 'Low' },
 };
 
+
+
+const ActionGroup = styled.div`
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+
+  @media (max-width: 768px) {
+    width: 100%;
+    justify-content: stretch;
+  }
+
+  @media (max-width: 480px) {
+    flex-direction: column;
+    width: 100%;
+  }
+`;
+
+const BulkBtn = styled.button`
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+
+  padding: 10px 14px;
+  min-height: 42px;
+
+  border-radius: 12px;
+  font-size: 12.5px;
+  font-weight: 700;
+  font-family: 'Sora', sans-serif;
+
+  cursor: pointer;
+  border: 1px solid
+    ${({ soft, danger }) =>
+    danger
+      ? 'rgba(239,68,68,0.3)'
+      : soft
+        ? 'rgba(245,158,11,0.3)'
+        : 'transparent'};
+
+  background: ${({ soft, danger }) =>
+    danger
+      ? 'rgba(239,68,68,0.08)'
+      : soft
+        ? 'rgba(245,158,11,0.08)'
+        : '#eee'};
+
+  color: ${({ soft, danger }) =>
+    danger
+      ? '#ef4444'
+      : soft
+        ? '#f59e0b'
+        : '#333'};
+
+  transition: all 0.2s ease;
+
+  white-space: nowrap;
+
+  &:hover {
+    transform: translateY(-1px);
+
+    background: ${({ soft, danger }) =>
+    danger
+      ? 'rgba(239,68,68,0.15)'
+      : soft
+        ? 'rgba(245,158,11,0.15)'
+        : '#ddd'};
+  }
+
+  &:active {
+    transform: scale(0.98);
+  }
+
+  svg {
+    flex-shrink: 0;
+    font-size: 13px;
+  }
+
+  /* Tablet */
+  @media (max-width: 768px) {
+    flex: 1;
+    min-width: 170px;
+  }
+
+  /* Mobile */
+  @media (max-width: 480px) {
+    width: 100%;
+    min-width: 100%;
+    padding: 12px 14px;
+    font-size: 13px;
+  }
+`;
+
 export default function AdminMyAnnouncements() {
   const { addToast } = useToast();
 
@@ -246,6 +341,39 @@ export default function AdminMyAnnouncements() {
   const [confirmSoft, setConfirmSoft] = useState(null);
   const [confirmHard, setConfirmHard] = useState(null);
   const [deleting, setDeleting] = useState(null);
+
+
+  const [confirmDeleteAll, setConfirmDeleteAll] = useState(false);
+  const [confirmSoftAll, setConfirmSoftAll] = useState(false);
+
+  const handleSoftDeleteAll = async () => {
+    setDeleting('all-soft');
+    try {
+      await api.delete('/api/notifications/all/soft'); // backend route
+      setAnnouncements([]);
+      addToast('All announcements hidden from view', 'success');
+      setConfirmSoftAll(false);
+    } catch (err) {
+      addToast(err.response?.data?.message || 'Failed to soft delete all', 'error');
+    } finally {
+      setDeleting(null);
+    }
+  };
+
+  const handleDeleteAll = async () => {
+    setDeleting('all-hard');
+    try {
+      await api.delete('/api/notifications/all'); // backend route
+      setAnnouncements([]);
+      addToast('All announcements permanently deleted', 'success');
+      setConfirmDeleteAll(false);
+    } catch (err) {
+      addToast(err.response?.data?.message || 'Failed to delete all', 'error');
+    } finally {
+      setDeleting(null);
+    }
+  };
+
 
   useEffect(() => { fetchAnnouncements(); }, []);
 
@@ -349,7 +477,70 @@ export default function AdminMyAnnouncements() {
             {unreadCount > 0 && (
               <UnreadBadge>{unreadCount} unread</UnreadBadge>
             )}
+            <ActionGroup>
+              <BulkBtn danger onClick={() => setConfirmDeleteAll(true)}>
+                <FaTrashAlt /> Delete All
+              </BulkBtn>
+
+              {/* <BulkBtn soft onClick={() => setConfirmSoftAll(true)}>
+                <FaTrash /> Soft Delete All
+              </BulkBtn> */}
+
+            </ActionGroup>
           </CardHeader>
+
+
+
+          {confirmSoftAll && (
+            <Backdrop onClick={() => setConfirmSoftAll(false)}>
+              <Modal onClick={e => e.stopPropagation()}>
+                <ModalIcon soft><FaTrash /></ModalIcon>
+                <ModalTitle>Hide All Announcements?</ModalTitle>
+                <ModalText>
+                  This will hide all announcements from your view only. Other users will still see them.
+                </ModalText>
+
+                <ModalActions>
+                  <MCancel onClick={() => setConfirmSoftAll(false)}>Cancel</MCancel>
+                  <MSoft
+                    disabled={deleting === 'all-soft'}
+                    onClick={handleSoftDeleteAll}
+                  >
+                    {deleting === 'all-soft' ? 'Hiding…' : 'Hide All'}
+                  </MSoft>
+                </ModalActions>
+              </Modal>
+            </Backdrop>
+          )}
+
+
+
+
+          {confirmDeleteAll && (
+            <Backdrop onClick={() => setConfirmDeleteAll(false)}>
+              <Modal onClick={e => e.stopPropagation()}>
+                <ModalIcon><FaTrashAlt /></ModalIcon>
+                <ModalTitle>Delete ALL Announcements?</ModalTitle>
+                <ModalText>
+                  This will permanently delete ALL announcements for everyone. This action cannot be undone.
+                </ModalText>
+
+                <ModalActions>
+                  <MCancel onClick={() => setConfirmDeleteAll(false)}>Cancel</MCancel>
+                  <MHard
+                    disabled={deleting === 'all-hard'}
+                    onClick={handleDeleteAll}
+                  >
+                    {deleting === 'all-hard' ? 'Deleting…' : 'Yes, Delete All'}
+                  </MHard>
+                </ModalActions>
+              </Modal>
+            </Backdrop>
+          )}
+
+
+
+
 
           {loading ? (
             <SkeletonList>

@@ -1960,23 +1960,99 @@ const ParentStudentReport = () => {
     fetchReport();
   }, [studentId, selectedSemester]);
 
+  // const exportToPDF = async () => {
+  //   if (!reportRef.current) return;
+  //   setExporting(true);
+  //   try {
+  //     const canvas = await html2canvas(reportRef.current, { scale: 2, useCORS: true });
+  //     const imgData = canvas.toDataURL('image/png');
+  //     const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  //     const pdfWidth = pdf.internal.pageSize.getWidth();
+  //     const pdfHeight = pdf.internal.pageSize.getHeight();
+  //     const ratio = Math.min(pdfWidth / canvas.width, pdfHeight / canvas.height);
+  //     const imgX = (pdfWidth - canvas.width * ratio) / 2;
+  //     pdf.addImage(imgData, 'PNG', imgX, 10, canvas.width * ratio, canvas.height * ratio);
+  //     pdf.save(`${studentName.replace(/\s+/g, '_')}_Report.pdf`);
+  //     addToast('Report exported successfully!', 'success');
+  //   } catch (err) {
+  //     addToast('Failed to export PDF', 'error');
+  //   } finally {
+  //     setExporting(false);
+  //   }
+  // };
   const exportToPDF = async () => {
     if (!reportRef.current) return;
+
     setExporting(true);
+
+    const reportElement = reportRef.current;
+
+    // Store original styles
+    const originalWidth = reportElement.style.width;
+    const originalMaxWidth = reportElement.style.maxWidth;
+    const originalTransform = reportElement.style.transform;
+
     try {
-      const canvas = await html2canvas(reportRef.current, { scale: 2, useCORS: true });
+      // Force desktop width before capture
+      reportElement.style.width = '1200px';
+      reportElement.style.maxWidth = '1200px';
+      reportElement.style.transform = 'scale(1)';
+
+      // Wait for layout to update
+      await new Promise(resolve => setTimeout(resolve, 300));
+
+      const canvas = await html2canvas(reportElement, {
+        scale: 2,
+        useCORS: true,
+        windowWidth: 1200,
+      });
+
       const imgData = canvas.toDataURL('image/png');
-      const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+
+      const pdf = new jsPDF({
+        orientation: 'portrait',
+        unit: 'mm',
+        format: 'a4',
+      });
+
       const pdfWidth = pdf.internal.pageSize.getWidth();
       const pdfHeight = pdf.internal.pageSize.getHeight();
-      const ratio = Math.min(pdfWidth / canvas.width, pdfHeight / canvas.height);
-      const imgX = (pdfWidth - canvas.width * ratio) / 2;
-      pdf.addImage(imgData, 'PNG', imgX, 10, canvas.width * ratio, canvas.height * ratio);
+
+      const imgWidth = pdfWidth - 20;
+      const imgHeight = (canvas.height * imgWidth) / canvas.width;
+
+      let position = 10;
+
+      // Multi-page support
+      if (imgHeight > pdfHeight - 20) {
+        let heightLeft = imgHeight;
+        let pageHeight = pdfHeight - 20;
+
+        pdf.addImage(imgData, 'PNG', 10, position, imgWidth, imgHeight);
+        heightLeft -= pageHeight;
+
+        while (heightLeft > 0) {
+          position = heightLeft - imgHeight + 10;
+          pdf.addPage();
+          pdf.addImage(imgData, 'PNG', 10, position, imgWidth, imgHeight);
+          heightLeft -= pageHeight;
+        }
+      } else {
+        pdf.addImage(imgData, 'PNG', 10, 10, imgWidth, imgHeight);
+      }
+
       pdf.save(`${studentName.replace(/\s+/g, '_')}_Report.pdf`);
+
       addToast('Report exported successfully!', 'success');
     } catch (err) {
+      console.error(err);
       addToast('Failed to export PDF', 'error');
     } finally {
+      // Restore original styles
+      reportElement.style.width = originalWidth;
+      reportElement.style.maxWidth = originalMaxWidth;
+      reportElement.style.transform = originalTransform;
+
       setExporting(false);
     }
   };

@@ -2632,9 +2632,23 @@ const Topbar = ({ userRole }) => {
     }
   };
 
+  // const handleHelp = () => {
+  //   setShowDrop(false);
+  //   navigate(isAdmin ? '/admin/help-center' : 'parent/help-center');
+  // };
+
   const handleHelp = () => {
     setShowDrop(false);
-    navigate(isAdmin ? '/admin/help-center' : '/help-center');
+
+    const roleRoutes = {
+      admin: '/admin/help-center',
+      teacher: 'teacher/help-center',
+      parent: 'parent/help-center',
+    };
+
+    const path = roleRoutes[userRole] || 'parent/help-center'; // fallback
+
+    navigate(path);
   };
 
   const handleLogout = () => {

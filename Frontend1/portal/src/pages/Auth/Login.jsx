@@ -1919,6 +1919,8 @@ const Login = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
 
+  const year = new Date().getFullYear();
+
   const handleLogin = async (e) => {
     e.preventDefault();
     setLoading(true);
@@ -1995,11 +1997,23 @@ const Login = () => {
         <LinksRow>
           <Link to="/register">Create account</Link>
           <Link to="/forgot-password">Forgot password?</Link>
+
         </LinksRow>
 
+
+        <Footer>
+          © {year} KES Astute School Portal. All rights reserved.
+        </Footer>
       </GlassCard>
     </PageWrap>
   );
 };
+
+const Footer = styled.div`
+  margin-top: 28px;
+  text-align: center;
+  font-size: 12px;
+  color: ${({ theme }) => theme.muted};
+`;
 
 export default Login;

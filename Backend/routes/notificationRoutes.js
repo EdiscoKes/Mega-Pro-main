@@ -14,7 +14,9 @@ const {
   deleteNotification,        // hard delete
   softDeleteNotification,
   markAsRead,
-  saveDeviceToken         // ← new route handler
+  saveDeviceToken,
+  deleteAllNotifications,
+  softDeleteAllNotifications        // ← new route handler
 } = require('../controllers/notificationController');
 const { protect, restrictTo } = require('../middleware/authMiddleware');
 
@@ -41,7 +43,10 @@ router.delete('/:id', protect, restrictTo('admin'), deleteNotification); // hard
 router.delete('/soft/:id', protect, softDeleteNotification);
 
 // the firebase push notification route
-router.post("/save-device-token",  protect, restrictTo('admin'), saveDeviceToken);
+router.post("/save-device-token", protect, restrictTo('admin'), saveDeviceToken);
 
+router.delete("/notifications/all", protect, restrictTo('admin'), deleteAllNotifications);
+// OR
+router.delete("/notifications/all/soft", protect, softDeleteAllNotifications);
 
 module.exports = router;

@@ -8,16 +8,16 @@ const adminRoutes = require('./routes/adminRoutes');
 const classRoutes = require('./routes/classRoutes');
 const attendanceRoutes = require('./routes/attendanceRoutes');
 // import attendanceRoutes from './routes/attendanceRoutes.js';
-const studentRoutes = require('./routes/studentRoutes.js') ;
-const parentRoutes = require('./routes/parentRoute.js') ;
+const studentRoutes = require('./routes/studentRoutes.js');
+const parentRoutes = require('./routes/parentRoute.js');
 
 const gradePageRoutes = require("./routes/gradePageRoutes");
 
-const classRosterRoutes = require("./routes/classRosterRoutes.js") ;
-const subjectRoutes = require("./routes/subjectRoutes.js" ) ;
+const classRosterRoutes = require("./routes/classRosterRoutes.js");
+const subjectRoutes = require("./routes/subjectRoutes.js");
 // const subjectRoutes = require("./routes/subjectRoutes.js").default;
-const lessonNoteRoutes = require("./routes/lessonNoteRoutes.js") ;
-const  verifyToken  = require('./middleware/verifyToken.js');
+const lessonNoteRoutes = require("./routes/lessonNoteRoutes.js");
+const verifyToken = require('./middleware/verifyToken.js');
 
 
 const gradeRoutes = require('./routes/gradeRoutes');
@@ -32,8 +32,10 @@ const teacherRoutes = require('./routes/teacherRoutes');
 const dashboardRoute = require("./routes/dashboardRoutes");
 const gradeComponentRoutes = require('./routes/gradeComponentRoutes');
 const gradeItemRoutes = require('./routes/gradeItemRoutes.js')
-const upcomingEvents = require ('./routes/upcomingEvents.js')
+const upcomingEvents = require('./routes/upcomingEvents.js')
 const resetPassword = require('./routes/resetRoutes.js')
+
+const adminStudentRoutes = require('./routes/parentRoute.js');
 
 const help = require('./routes/help.js')
 const cookieParser = require('cookie-parser');
@@ -68,9 +70,12 @@ app.use(cors({
 
 app.use('/api/users', userRoutes);
 
-app.use('/api',resetPassword)
+app.use('/api', resetPassword)
 
 app.use('/api/admin', adminRoutes);
+
+app.use('/api/admin', adminStudentRoutes);
+
 app.use('/api/classes', classRoutes);
 app.use('/api/attendance', attendanceRoutes);
 app.use('/api/students', studentRoutes);
@@ -82,7 +87,7 @@ app.use('/api/fees', feeRoutes);
 app.use('/api/parents', parentRoutes);
 app.use('/api/todos', todoRoutes);
 app.use('/api/upcomingEvents', upcomingEvents);
-app.use('/api/help',help )
+app.use('/api/help', help)
 
 app.use('/api/announcements', announcementRoutes);
 app.use('/api/teachers', teacherRoutes);
@@ -107,7 +112,7 @@ app.use("/auths", require("./routes/Auths"));
 app.use("/api/notifications", notificationRoutes);
 
 
- 
+
 // app.use("/auth", require("./routes/authRoutes"));
 
 
@@ -119,13 +124,13 @@ app.get('/', (req, res) => {
 
 // test db connections
 app.get('/test-db', async (req, res) => {
-try{
-    
+  try {
+
     const result = await pool.query('SELECT NOW()');
     res.json({ time: result.rows[0] });
-}catch(err){
+  } catch (err) {
     res.status(500).json({ error: err.message });
-}
+  }
 })
 
 

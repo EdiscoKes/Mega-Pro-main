@@ -58,20 +58,96 @@ const { sendNotification } = require('../utils/sendNotification');
 // };
 
 
+// exports.createOrUpdateFee = async (req, res) => {
+//   try {
+//     const { student_id, class_id, term, total_due, due_date, notes } = req.body;
+//     const created_by = req.user.id;
+
+//     if (!student_id || !term || !total_due) {
+//       return res.status(400).json({
+//         message: "student_id, term, and total_due are required",
+//       });
+//     }
+
+//     const existing = await pool.query(
+//       `SELECT * FROM fees WHERE student_id = $1 AND term = $2`,
+//       [student_id, term]
+//     );
+
+//     let result;
+
+//     if (existing.rows.length > 0) {
+//       result = await pool.query(
+//         `
+
+//         UPDATE fees
+// SET total_due = $1,
+//     class_id = $2,
+//     due_date = COALESCE($3, due_date),
+//     notes = $4,
+//     last_updated = NOW()
+// WHERE student_id = $5 AND term = $6
+// RETURNING *
+//         `,
+//         [total_due, class_id, due_date || null, notes || null, student_id, term]
+//       );
+//     } else {
+//       result = await pool.query(
+//         `
+//         INSERT INTO fees (
+//           student_id,
+//           class_id,
+//           term,
+//           total_due,
+//           due_date,
+//           notes,
+//           created_by
+//         )
+//         VALUES ($1, $2, $3, $4, $5, $6, $7)
+//         RETURNING *
+//         `,
+//         [student_id, class_id, term, total_due, due_date || null, notes || null, created_by]
+//       );
+//     }
+
+//     res.status(201).json({
+//       message: "Fee record saved successfully",
+//       fee: result.rows[0],
+//     });
+//   } catch (error) {
+//     console.error("❌ Fee save error:", error);
+//     res.status(500).json({ message: "Server error" });
+//   }
+// };
+
 exports.createOrUpdateFee = async (req, res) => {
   try {
-    const { student_id, class_id, term, total_due, due_date, notes } = req.body;
+    const {
+      student_id,
+      class_id,
+      term,
+      semester_id,
+      total_due,
+      due_date,
+      notes
+    } = req.body;
+
     const created_by = req.user.id;
 
-    if (!student_id || !term || !total_due) {
+    if (!student_id || !term || !semester_id || !total_due) {
       return res.status(400).json({
-        message: "student_id, term, and total_due are required",
+        message: "student_id, term, semester_id, and total_due are required",
       });
     }
 
     const existing = await pool.query(
-      `SELECT * FROM fees WHERE student_id = $1 AND term = $2`,
-      [student_id, term]
+      `
+      SELECT * FROM fees
+      WHERE student_id = $1
+      AND term = $2
+      AND semester_id = $3
+      `,
+      [student_id, term, semester_id]
     );
 
     let result;
@@ -79,17 +155,28 @@ exports.createOrUpdateFee = async (req, res) => {
     if (existing.rows.length > 0) {
       result = await pool.query(
         `
-
         UPDATE fees
-SET total_due = $1,
-    class_id = $2,
-    due_date = COALESCE($3, due_date),
-    notes = $4,
-    last_updated = NOW()
-WHERE student_id = $5 AND term = $6
-RETURNING *
+        SET total_due = $1,
+            class_id = $2,
+            due_date = COALESCE($3, due_date),
+            notes = $4,
+            semester_id = $5,
+            last_updated = NOW()
+        WHERE student_id = $6
+          AND term = $7
+          AND semester_id = $8
+        RETURNING *
         `,
-        [total_due, class_id, due_date || null, notes || null, student_id, term]
+        [
+          total_due,
+          class_id,
+          due_date || null,
+          notes || null,
+          semester_id,
+          student_id,
+          term,
+          semester_id
+        ]
       );
     } else {
       result = await pool.query(
@@ -98,15 +185,25 @@ RETURNING *
           student_id,
           class_id,
           term,
+          semester_id,
           total_due,
           due_date,
           notes,
           created_by
         )
-        VALUES ($1, $2, $3, $4, $5, $6, $7)
+        VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
         RETURNING *
         `,
-        [student_id, class_id, term, total_due, due_date || null, notes || null, created_by]
+        [
+          student_id,
+          class_id,
+          term,
+          semester_id,
+          total_due,
+          due_date || null,
+          notes || null,
+          created_by
+        ]
       );
     }
 
@@ -114,6 +211,7 @@ RETURNING *
       message: "Fee record saved successfully",
       fee: result.rows[0],
     });
+
   } catch (error) {
     console.error("❌ Fee save error:", error);
     res.status(500).json({ message: "Server error" });
@@ -123,12 +221,21 @@ RETURNING *
 
 exports.recordPayment = async (req, res) => {
   try {
+
+
+
     const { fee_id, amount, metadata } = req.body;
     const paidBy = req.user.id;
 
     if (!fee_id || !amount) {
       return res.status(400).json({
         message: "fee_id and amount are required",
+      });
+    }
+
+    if (Number(amount) <= 0) {
+      return res.status(400).json({
+        message: "Amount must be greater than zero"
       });
     }
 
@@ -261,59 +368,15 @@ exports.getAllFees = async (req, res) => {
 
 
 
-// exports.getParentFeeSummary = async (req, res) => {
-//   try {
-//     const { student_id } = req.params;
-
-//     const { rows } = await pool.query(
-//       `
-//       SELECT
-//         f.id,
-//         f.term,
-//         f.total_due,
-//         f.amount_paid,
-//         f.due_date,
-
-//         -- GET NOTE FROM PAYMENT METADATA
-//         fp.metadata->>'note' AS notes,
-
-//         (f.total_due - f.amount_paid) AS outstanding_balance,
-
-//         CASE
-//           WHEN f.amount_paid > f.total_due
-//           THEN (f.amount_paid - f.total_due)
-//           ELSE 0
-//         END AS credit,
-
-//         f.status,
-//         f.last_updated
-
-//       FROM fees f
-
-//       LEFT JOIN fee_payments fp
-//       ON fp.fee_id = f.id
-
-//       WHERE f.student_id = $1
-
-//       ORDER BY f.last_updated DESC
-//       `,
-//       [student_id]
-//     );
-
-//     res.status(200).json(rows);
-
-//   } catch (error) {
-//     console.error("❌ Parent fee error:", error);
-//     res.status(500).json({ message: "Server error" });
-//   }
-// };
-
-
 
 exports.getParentFeeSummary = async (req, res) => {
   try {
     const { student_id } = req.params;
-    const { semesterId } = req.query;  // ← add this
+    const { semesterId, term } = req.query;   // ← Added term support
+
+    // console.log("student_id:", student_id);
+    // console.log("semesterId:", semesterId || "Not provided");
+    // console.log("term:", term || "Not provided");
 
     let query = `
       SELECT
@@ -322,30 +385,69 @@ exports.getParentFeeSummary = async (req, res) => {
         f.total_due,
         f.amount_paid,
         f.due_date,
-        fp.metadata->>'note' AS notes,
         (f.total_due - f.amount_paid) AS outstanding_balance,
-        CASE
-          WHEN f.amount_paid > f.total_due THEN (f.amount_paid - f.total_due)
-          ELSE 0
-        END AS credit,
+        CASE WHEN f.amount_paid > f.total_due THEN (f.amount_paid - f.total_due) ELSE 0 END AS credit,
         f.status,
-        f.last_updated
+        f.last_updated,
+        f.semester_id,
+        f.class_id,
+        f.notes,
+        f.created_by,
+        (s.first_name || ' ' || s.last_name) AS student_name,
+        c.name AS class_name
       FROM fees f
-      LEFT JOIN fee_payments fp ON fp.fee_id = f.id
+      JOIN students s ON f.student_id = s.id
+      LEFT JOIN classes c ON f.class_id = c.id
       WHERE f.student_id = $1
     `;
 
     const params = [student_id];
+    let paramCount = 1;
 
+    // Filter by semester if provided
     if (semesterId) {
+      paramCount++;
       params.push(semesterId);
-      query += ` AND f.semester_id = $${params.length}`;
+      query += ` AND f.semester_id = $${paramCount}`;
+    }
+
+    // Filter by term if provided (This is the new main filter you requested)
+    if (term) {
+      paramCount++;
+      params.push(term);
+      query += ` AND f.term = $${paramCount}`;
     }
 
     query += ` ORDER BY f.last_updated DESC`;
 
     const { rows } = await pool.query(query, params);
-    res.status(200).json(rows);
+
+    // console.log(`DB RESULT ROWS: ${rows.length}`);
+
+    // Optional fallback: If term filter returns nothing, return all for the student
+    if (rows.length === 0 && term) {
+      console.log(`⚠️ No fees found for term: "${term}". Returning all fees.`);
+
+      const fallbackQuery = `
+        SELECT
+          f.id, f.term, f.total_due, f.amount_paid, f.due_date,
+          (f.total_due - f.amount_paid) AS outstanding_balance,
+          CASE WHEN f.amount_paid > f.total_due THEN (f.amount_paid - f.total_due) ELSE 0 END AS credit,
+          f.status, f.last_updated, f.semester_id, f.class_id, f.notes, f.created_by,
+          (s.first_name || ' ' || s.last_name) AS student_name,
+          c.name AS class_name
+        FROM fees f
+        JOIN students s ON f.student_id = s.id
+        LEFT JOIN classes c ON f.class_id = c.id
+        WHERE f.student_id = $1
+        ORDER BY f.last_updated DESC
+      `;
+
+      const fallbackResult = await pool.query(fallbackQuery, [student_id]);
+      return res.status(200).json(fallbackResult.rows);
+    }
+
+    return res.status(200).json(rows);
 
   } catch (error) {
     console.error("❌ Parent fee error:", error);

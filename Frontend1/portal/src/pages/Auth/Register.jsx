@@ -2353,6 +2353,7 @@ const Register = () => {
 
   const [showPass, setShowPass] = useState(false);
   const [phone, setPhone] = useState("");
+  const year = new Date().getFullYear();
 
   const [form, setForm] = useState({
     first_name: "",
@@ -2507,9 +2508,22 @@ const Register = () => {
           Already have account? <Link to="/login">Login</Link>
         </p>
 
+        <Footer>
+          © {year} KES Astute School Portal. All rights reserved.
+        </Footer>
+
       </GlassCard>
     </PageWrap>
   );
 };
+const Footer = styled.div`
+  margin-top: 30px;
+  padding-top: 16px;
+  border-top: 1px solid ${({ theme }) => theme.border};
+  text-align: center;
+  font-size: 12px;
+  color: ${({ theme }) => theme.muted};
+  opacity: 0.9;
+`;
 
 export default Register;

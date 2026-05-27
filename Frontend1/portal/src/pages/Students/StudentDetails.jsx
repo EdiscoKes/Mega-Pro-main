@@ -978,7 +978,7 @@ export default function StudentDetails() {
           <ActionButton onClick={() => { setShowLinkParent(true); fetchParents(); }}>
             <FaUserFriends /> Link Parent
           </ActionButton>
-          <ActionButton onClick={() => navigate(`/reports/student/${id}`)}>
+          <ActionButton onClick={() => navigate(`/admin/students/${student.id}/academic-report`)}>
             <FaFileAlt /> Full Report
           </ActionButton>
         </ActionsRow>

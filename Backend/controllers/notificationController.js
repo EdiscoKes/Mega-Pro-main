@@ -121,35 +121,35 @@ exports.createNotification = async (req, res) => {
 
 
 
-const userIds = users.map(u => u.id);
+    const userIds = users.map(u => u.id);
 
-// =====================================================
-// ✅ Get Push Tokens (UUID SAFE)
-// =====================================================
+    // =====================================================
+    // ✅ Get Push Tokens (UUID SAFE)
+    // =====================================================
 
-const tokensResult = await pool.query(
-  `
+    const tokensResult = await pool.query(
+      `
   SELECT DISTINCT fcm_token
   FROM user_devices
   WHERE user_id = ANY($1)
   `,
-  [userIds]
-);
+      [userIds]
+    );
 
-// Remove duplicate tokens
-const tokens = [...new Set(
-  tokensResult.rows.map(r => r.fcm_token)
-)];
+    // Remove duplicate tokens
+    const tokens = [...new Set(
+      tokensResult.rows.map(r => r.fcm_token)
+    )];
 
-// =====================================================
-// ✅ Send Push Notifications
-// =====================================================
+    // =====================================================
+    // ✅ Send Push Notifications
+    // =====================================================
 
-if (tokens.length === 0) {
-  console.log("No push tokens found");
-} else {
-  await sendPushNotification(tokens, title, message);
-}
+    if (tokens.length === 0) {
+      console.log("No push tokens found");
+    } else {
+      await sendPushNotification(tokens, title, message);
+    }
 
     // =====================================================
     // ✅ 6. Wait for Emails
@@ -175,6 +175,40 @@ if (tokens.length === 0) {
 
 
 
+// exports.getNotifications = async (req, res) => {
+//   try {
+//     const userId = req.user.id;
+//     const userRole = req.user.role;
+
+//     const result = await pool.query(
+//       `
+//       SELECT n.id, n.title, n.message, n.type, n.target_role, n.target_user_id, 
+//              n.priority, n.created_at, n.is_read, n.created_by,
+//              COALESCE(uns.is_read, FALSE) AS user_read,
+//              COALESCE(uns.is_deleted, FALSE) AS user_deleted
+//       FROM notifications n
+//       LEFT JOIN user_notification_status uns 
+//         ON uns.notification_id = n.id AND uns.user_id = $1
+//       WHERE 
+//         -- User is targeted
+//         (n.target_user_id = $1 OR n.target_role = $2 OR n.target_role = 'all')
+//         -- Not deleted by this user
+//         AND COALESCE(uns.is_deleted, FALSE) = FALSE
+//       ORDER BY n.created_at DESC
+//       `,
+//       [userId, userRole]
+//     );
+
+//     res.json({
+//       notifications: result.rows
+//     });
+//   } catch (err) {
+//     console.error(err);
+//     res.status(500).json({ message: "Server error" });
+//   }
+// };
+
+
 exports.getNotifications = async (req, res) => {
   try {
     const userId = req.user.id;
@@ -182,26 +216,23 @@ exports.getNotifications = async (req, res) => {
 
     const result = await pool.query(
       `
-      SELECT n.id, n.title, n.message, n.type, n.target_role, n.target_user_id, 
-             n.priority, n.created_at, n.is_read, n.created_by,
-             COALESCE(uns.is_read, FALSE) AS user_read,
-             COALESCE(uns.is_deleted, FALSE) AS user_deleted
+      SELECT 
+        n.id, n.title, n.message, n.type, n.target_role, 
+        n.target_user_id, n.priority, n.created_at, n.created_by,
+        COALESCE(uns.is_read,    FALSE) AS is_read,      -- ← per-user read state
+        COALESCE(uns.is_deleted, FALSE) AS user_deleted
       FROM notifications n
-      LEFT JOIN user_notification_status uns 
+      LEFT JOIN user_notification_status uns
         ON uns.notification_id = n.id AND uns.user_id = $1
-      WHERE 
-        -- User is targeted
+      WHERE
         (n.target_user_id = $1 OR n.target_role = $2 OR n.target_role = 'all')
-        -- Not deleted by this user
         AND COALESCE(uns.is_deleted, FALSE) = FALSE
       ORDER BY n.created_at DESC
       `,
       [userId, userRole]
     );
 
-    res.json({
-      notifications: result.rows
-    });
+    res.json({ notifications: result.rows });
   } catch (err) {
     console.error(err);
     res.status(500).json({ message: "Server error" });
@@ -209,30 +240,56 @@ exports.getNotifications = async (req, res) => {
 };
 
 
-
 // 3. Mark Notification as Read
+// exports.markAsRead = async (req, res) => {
+//   try {
+//     const { id } = req.params;
+//     const userId = req.user.id;
+
+//     const result = await pool.query(
+//       `UPDATE notifications SET is_read = TRUE 
+//        WHERE id = $1 AND (target_user_id = $2 OR target_role = 'all' OR target_role = $3)
+//        RETURNING *`,
+//       [id, userId, req.user.role]
+//     );
+
+//     if (result.rowCount === 0) {
+//       return res.status(404).json({ message: "Notification not found or not accessible" });
+//     }
+
+//     res.status(200).json({ message: "Notification marked as read", notification: result.rows[0] });
+//   } catch (err) {
+//     console.error("Mark as read error:", err);
+//     res.status(500).json({ message: "Server error" });
+//   }
+// };
+// controllers/notificationController.js
+
 exports.markAsRead = async (req, res) => {
   try {
     const { id } = req.params;
     const userId = req.user.id;
 
-    const result = await pool.query(
-      `UPDATE notifications SET is_read = TRUE 
-       WHERE id = $1 AND (target_user_id = $2 OR target_role = 'all' OR target_role = $3)
-       RETURNING *`,
-      [id, userId, req.user.role]
+    await pool.query(
+      `
+      INSERT INTO user_notification_status (user_id, notification_id, is_read, updated_at)
+      VALUES ($1, $2, TRUE, NOW())
+      ON CONFLICT (user_id, notification_id)
+      DO UPDATE SET
+        is_read    = TRUE,
+        updated_at = NOW()
+      `,
+      [userId, id]
     );
 
-    if (result.rowCount === 0) {
-      return res.status(404).json({ message: "Notification not found or not accessible" });
-    }
-
-    res.status(200).json({ message: "Notification marked as read", notification: result.rows[0] });
+    res.status(200).json({ message: "Notification marked as read" });
   } catch (err) {
     console.error("Mark as read error:", err);
     res.status(500).json({ message: "Server error" });
   }
 };
+
+
 
 // 4. Delete Notification – ONLY ADMIN
 exports.deleteNotification = async (req, res) => {
@@ -416,7 +473,63 @@ exports.saveDeviceToken = async (req, res) => {
 
 
 
+// Delete ALL notifications (ADMIN ONLY)
+exports.deleteAllNotifications = async (req, res) => {
+  try {
+    if (req.user.role !== "admin") {
+      return res.status(403).json({
+        message: "Only administrators can delete all notifications"
+      });
+    }
 
-// smtp = xsmtpsib-6f8d6508d0e9ed481fa67027329e1c2be120c237ee11a14f595f4c77d918f872-le9TJARsHHNzqBN0
-// apiKey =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
-// MCP = eyJhcGlfa2V5IjoieGtleXNpYi02ZjhkNjUwOGQwZTllZDQ4MWZhNjcwMjczMjllMWMyYmUxMjBjMjM3ZWUxMWExNGY1OTVmNGM3N2Q5MThmODcyLURMUUt0Y0IxSUhYeERzZEcifQ==
+    const result = await pool.query(
+      `DELETE FROM notifications RETURNING id`
+    );
+
+    // Optional: also clear user status table
+    await pool.query(`DELETE FROM user_notification_status`);
+
+    res.json({
+      message: "All notifications deleted successfully",
+      deletedCount: result.rowCount
+    });
+
+  } catch (err) {
+    console.error("Delete all notifications error:", err);
+    res.status(500).json({ message: "Server error" });
+  }
+};
+
+
+// Soft delete ALL notifications (ADMIN ONLY)
+exports.softDeleteAllNotifications = async (req, res) => {
+  try {
+    if (req.user.role !== "admin") {
+      return res.status(403).json({
+        message: "Only administrators can perform this action"
+      });
+    }
+
+    const result = await pool.query(
+      `
+      INSERT INTO user_notification_status (user_id, notification_id, is_deleted, deleted_at)
+      SELECT u.id, n.id, TRUE, NOW()
+      FROM users u
+      CROSS JOIN notifications n
+      ON CONFLICT (user_id, notification_id)
+      DO UPDATE SET 
+        is_deleted = TRUE,
+        deleted_at = NOW(),
+        updated_at = NOW()
+      `
+    );
+
+    res.json({
+      message: "All notifications soft-deleted for all users"
+    });
+
+  } catch (err) {
+    console.error("Soft delete all error:", err);
+    res.status(500).json({ message: "Server error" });
+  }
+};

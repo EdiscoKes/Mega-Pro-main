@@ -55,6 +55,13 @@ import ParentDetailPage from './pages/Parent/ParentDetailPage';
 import { ThemeProvider } from "styled-components";
 import { lightTheme, darkTheme } from './styles/Themes'
 
+import AdminStudentReport from './pages/Admin/AdminStudentReport';
+ 
+// Add this route inside the Admin <Route path="/admin"> block,
+// alongside the existing students/:studentId/reports route:
+ 
+
+
 
 import { ToastProvider } from './components/Global/Toast';
 import { ThemeContextProvider } from './context/ThemeContext';
@@ -104,7 +111,7 @@ const [darkMode, setDarkMode] = useState(false);
           <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/" element={<Navigate to="/login" replace />} />
 
-          <Route path="/help-center" element={<HelpCenter />} />
+     
 
           {/* Protected Routes */}
           <Route element={<ProtectedRoute />}>
@@ -119,6 +126,12 @@ const [darkMode, setDarkMode] = useState(false);
                 <Route path="students/add" element={<AddStudent />} />
                 <Route path="students/edit/:id" element={<EditStudent />} />
                 <Route path="students/view/:id" element={<StudentDetails />} />
+
+                 <Route
+  path="students/:studentId/academic-report"
+  element={<AdminStudentReport />}
+/>
+
                 <Route path="/admin/parents/:parentId" element={<ParentDetailPage />} />
 
                 <Route
@@ -205,6 +218,8 @@ const [darkMode, setDarkMode] = useState(false);
                 <Route path="classes" element={<TeacherClasses />} />
                 <Route path="attendance" element={<AttendanceMarking />} />
                 <Route path="grades" element={<TeacherGrading />} />
+                 <Route path="teacher/help-center" element={<HelpCenter />} />
+                
 
                 <Route
                   path="report/:classId/:studentId"
@@ -243,6 +258,8 @@ const [darkMode, setDarkMode] = useState(false);
                   element={<ParentDashboard />}
                 />
 
+                 <Route path="parent/help-center" element={<HelpCenter />} />
+
                 <Route
                   path="student/:studentId/attendance"
                   element={<ParentAttendance />}
@@ -262,7 +279,8 @@ const [darkMode, setDarkMode] = useState(false);
                   path="notifications"
                   element={<NotificationCenter />}
                 />
-
+                
+               
                 <Route
                   path="announcement/:id"
                   element={<AnnouncementDetails />}
