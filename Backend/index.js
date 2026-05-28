@@ -61,11 +61,15 @@ app.use(cookieParser());
 
 
 
-app.use(cors({
-  origin: "https://mega-pro-main-4qie3bab0-edwardkoranteng2002-7023s-projects.vercel.app", // React Vite frontend URL
-  credentials: true, // Allow cookies to be sent
-}));
+// app.use(cors({
+//   origin: "https://mega-pro-main-4qie3bab0-edwardkoranteng2002-7023s-projects.vercel.app", // React Vite frontend URL
+//   credentials: true, // Allow cookies to be sent
+// }));
 
+app.use(cors({
+  origin: "https://mega-pro-main.vercel.app", // real domain
+  credentials: true,
+}));
 
 
 app.use('/api/users', userRoutes);

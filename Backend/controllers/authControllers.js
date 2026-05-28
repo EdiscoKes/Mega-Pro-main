@@ -165,26 +165,20 @@ exports.logout = (req, res) => {
 };
 
 exports.logout = (req, res) => {
-  res.clearCookie("token", {
+  // res.clearCookie("token", {
+  //   httpOnly: true,
+  //   sameSite: "lax",
+  //   secure: process.env.NODE_ENV === "production",
+  //   path: "/",
+  // });
+  res.cookie("token", token, {
     httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    sameSite: "none",   // ✅ required for cross-site requests
+    secure: true,       // ✅ required when sameSite is "none"
+    maxAge: 24 * 60 * 60 * 1000,
     path: "/",
   });
-req.session.destroy();
+  req.session.destroy();
   return res.json({ message: "Logged out successfully" });
 };
-
-
-// exports.logout = (req, res) => {
-//   res.clearCookie("token", {
-//     httpOnly: true,
-//     sameSite: "lax",   // ✅ must match login: you used "lax" there
-//     secure: false,      // ✅ must match login: you used false (no HTTPS)
-//     path: "/",
-//   });
-
-//   // Remove req.session.destroy() unless you actually use express-session
-//   return res.json({ message: "Logged out successfully" });
-// };
 
