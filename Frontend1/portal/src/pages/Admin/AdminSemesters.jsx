@@ -75,9 +75,9 @@
 // src/pages/Admin/AdminSemesters.jsx
 import React, { useEffect, useState, useContext } from 'react';
 import styled, { useTheme } from 'styled-components';
-import api from '../../api/api';
+import api from '../../api/api.js';
 import { FaPlus, FaTrash, FaSpinner, FaCalendarAlt, FaBook } from 'react-icons/fa';
-import { useToast } from '../../components/Global/Toast';
+import { useToast } from '../../components/Global/Toast.jsx';
 
 /* ══════════════════════════════════════════════════════════
    STYLED COMPONENTS — All theme-aware

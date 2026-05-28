@@ -1,8 +1,8 @@
 // src/pages/subjects/SubjectsPage.jsx
 import React, { useState, useEffect, useContext } from "react";
 import styled, { keyframes } from "styled-components";
-import { AuthContext } from "../pages/Auth/AuthContext";
-import api from "../api/api";
+import { AuthContext } from "../pages/Auth/AuthContext.jsx";
+import api from "../api/api.js";
 import {
   FaPlus,
   FaEdit,
@@ -465,8 +465,8 @@ export default function SubjectsPage() {
                 {busy
                   ? "Saving..."
                   : modal === "create"
-                  ? "Create Subject"
-                  : "Update Subject"}
+                    ? "Create Subject"
+                    : "Update Subject"}
               </SubmitBtn>
             </form>
           </Modal>

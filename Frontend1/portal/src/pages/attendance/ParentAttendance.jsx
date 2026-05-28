@@ -857,13 +857,13 @@ import {
   AlertCircle,
   TrendingUp,
 } from "lucide-react";
-import api from "../../api/api";
-import { useToast } from "../../components/Global/Toast";
- 
+import api from "../../api/api.js";
+import { useToast } from "../../components/Global/Toast.jsx";
+
 /* ══════════════════════════════════════════════════════════
    STYLED COMPONENTS
 ══════════════════════════════════════════════════════════ */
- 
+
 const Page = styled.div`
   padding: 28px 32px;
   background: ${({ theme }) => theme.background};
@@ -874,7 +874,7 @@ const Page = styled.div`
   @media (max-width: 768px) { padding: 20px 16px; }
   @media (max-width: 480px) { padding: 16px 12px; }
 `;
- 
+
 const Header = styled.div`
   margin-bottom: 28px;
  
@@ -900,7 +900,7 @@ const Header = styled.div`
     transition: color 0.35s;
   }
 `;
- 
+
 const StudentBadge = styled.span`
   display: inline-flex;
   align-items: center;
@@ -913,7 +913,7 @@ const StudentBadge = styled.span`
   font-family: 'JetBrains Mono', monospace;
   transition: background 0.35s, color 0.35s;
 `;
- 
+
 const Card = styled.div`
   background: ${({ theme }) => theme.surface};
   border: 1px solid ${({ theme }) => theme.border};
@@ -928,7 +928,7 @@ const Card = styled.div`
     border-radius: 16px;
   }
 `;
- 
+
 const CardTitle = styled.h2`
   margin: 0 0 16px 0;
   font-size: 1rem;
@@ -940,7 +940,7 @@ const CardTitle = styled.h2`
   gap: 8px;
   transition: color 0.35s;
 `;
- 
+
 const FormLabel = styled.label`
   display: block;
   font-size: 11px;
@@ -952,7 +952,7 @@ const FormLabel = styled.label`
   margin-bottom: 8px;
   transition: color 0.35s;
 `;
- 
+
 const Select = styled.select`
   width: 100%;
   padding: 12px 14px;
@@ -970,7 +970,7 @@ const Select = styled.select`
   &:focus { border-color: ${({ theme }) => theme.primary}; }
   option { background: ${({ theme }) => theme.surface}; }
 `;
- 
+
 const StatsGrid = styled.div`
   display: grid;
   grid-template-columns: repeat(5, 1fr);
@@ -980,7 +980,7 @@ const StatsGrid = styled.div`
   @media (max-width: 700px) { grid-template-columns: repeat(3, 1fr); }
   @media (max-width: 420px) { grid-template-columns: repeat(2, 1fr); }
 `;
- 
+
 const StatCard = styled.div`
   background: ${({ theme }) => theme.surface};
   border: 1px solid ${({ theme }) => theme.border};
@@ -1009,20 +1009,20 @@ const StatCard = styled.div`
     letter-spacing: 0.05em;
   }
 `;
- 
+
 const TableWrapper = styled.div`
   overflow-x: auto;
   border-radius: 16px;
   border: 1px solid ${({ theme }) => theme.border};
   transition: border-color 0.35s;
 `;
- 
+
 const Table = styled.table`
   width: 100%;
   min-width: 560px;
   border-collapse: collapse;
 `;
- 
+
 const Th = styled.th`
   background: ${({ theme }) => theme.backgroundAlt};
   color: ${({ theme }) => theme.muted};
@@ -1037,7 +1037,7 @@ const Th = styled.th`
   white-space: nowrap;
   transition: background 0.35s, color 0.35s, border-color 0.35s;
 `;
- 
+
 const Tr = styled.tr`
   border-bottom: 1px solid ${({ theme }) => theme.border};
   transition: background 0.2s;
@@ -1045,7 +1045,7 @@ const Tr = styled.tr`
   &:last-child { border-bottom: none; }
   &:hover { background: ${({ theme }) => theme.backgroundAlt}55; }
 `;
- 
+
 const Td = styled.td`
   padding: 14px 16px;
   font-size: 13.5px;
@@ -1054,7 +1054,7 @@ const Td = styled.td`
   transition: color 0.35s;
   vertical-align: middle;
 `;
- 
+
 const DateCell = styled.div`
   display: flex;
   align-items: center;
@@ -1064,7 +1064,7 @@ const DateCell = styled.div`
  
   svg { color: ${({ theme }) => theme.muted}; flex-shrink: 0; }
 `;
- 
+
 const ClassCell = styled.div`
   display: flex;
   align-items: center;
@@ -1073,7 +1073,7 @@ const ClassCell = styled.div`
  
   svg { color: ${({ theme }) => theme.muted}; flex-shrink: 0; }
 `;
- 
+
 const StatusBadge = styled.span`
   display: inline-flex;
   align-items: center;
@@ -1094,13 +1094,13 @@ const StatusBadge = styled.span`
     }
   }};
 `;
- 
+
 const NoteCell = styled.span`
   color: ${({ theme }) => theme.muted};
   font-size: 12.5px;
   font-style: ${({ isEmpty }) => isEmpty ? 'italic' : 'normal'};
 `;
- 
+
 const EmptyState = styled.div`
   text-align: center;
   padding: 56px 20px;
@@ -1112,7 +1112,7 @@ const EmptyState = styled.div`
   p { margin: 0 0 6px; font-size: 15px; font-weight: 600; }
   small { font-size: 13px; }
 `;
- 
+
 const LoadingContainer = styled.div`
   display: flex;
   flex-direction: column;
@@ -1124,7 +1124,7 @@ const LoadingContainer = styled.div`
   font-family: 'Sora', sans-serif;
   font-size: 15px;
 `;
- 
+
 const Spinner = styled.div`
   width: 40px;
   height: 40px;
@@ -1135,7 +1135,7 @@ const Spinner = styled.div`
  
   @keyframes spin { to { transform: rotate(360deg); } }
 `;
- 
+
 const ErrorContainer = styled.div`
   display: flex;
   flex-direction: column;
@@ -1149,23 +1149,23 @@ const ErrorContainer = styled.div`
   text-align: center;
   padding: 20px;
 `;
- 
+
 /* ══════════════════════════════════════════════════════════
    COMPONENT
 ══════════════════════════════════════════════════════════ */
- 
+
 const ParentAttendance = () => {
   const { studentId } = useParams();
   const { addToast } = useToast();
   const theme = useTheme();
- 
+
   const [attendanceData, setAttendanceData] = useState(null);
   const [history, setHistory] = useState([]);
   const [semesters, setSemesters] = useState([]);
   const [selectedSemester, setSelectedSemester] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
- 
+
   useEffect(() => {
     const fetchSemesters = async () => {
       try {
@@ -1180,10 +1180,10 @@ const ParentAttendance = () => {
     };
     fetchSemesters();
   }, []);
- 
+
   useEffect(() => {
     if (!studentId || studentId === "undefined" || !selectedSemester) return;
- 
+
     const fetchAttendance = async () => {
       try {
         setLoading(true);
@@ -1201,10 +1201,10 @@ const ParentAttendance = () => {
         setLoading(false);
       }
     };
- 
+
     fetchAttendance();
   }, [studentId, selectedSemester]);
- 
+
   const getStatusIcon = (status) => {
     switch (status?.toLowerCase()) {
       case "present": return <CheckCircle2 size={13} />;
@@ -1214,7 +1214,7 @@ const ParentAttendance = () => {
       default: return null;
     }
   };
- 
+
   const formatDate = (dateString) => {
     if (!dateString) return "—";
     return new Date(dateString).toLocaleDateString("en-GB", {
@@ -1223,7 +1223,7 @@ const ParentAttendance = () => {
       year: "numeric",
     });
   };
- 
+
   const stats = {
     total: history.length,
     present: history.filter((x) => x.status?.toLowerCase() === "present").length,
@@ -1231,11 +1231,11 @@ const ParentAttendance = () => {
     late: history.filter((x) => x.status?.toLowerCase() === "late").length,
     excused: history.filter((x) => x.status?.toLowerCase() === "excused").length,
   };
- 
+
   const attendanceRate = stats.total > 0
     ? Math.round((stats.present / stats.total) * 100)
     : 0;
- 
+
   if (loading) {
     return (
       <LoadingContainer>
@@ -1244,7 +1244,7 @@ const ParentAttendance = () => {
       </LoadingContainer>
     );
   }
- 
+
   if (error) {
     return (
       <ErrorContainer>
@@ -1253,7 +1253,7 @@ const ParentAttendance = () => {
       </ErrorContainer>
     );
   }
- 
+
   return (
     <Page>
       <Header>
@@ -1266,7 +1266,7 @@ const ParentAttendance = () => {
         </h1>
         <p>View detailed attendance records by semester</p>
       </Header>
- 
+
       {/* Semester Selector */}
       <Card>
         <CardTitle>
@@ -1283,7 +1283,7 @@ const ParentAttendance = () => {
           ))}
         </Select>
       </Card>
- 
+
       {/* Stats */}
       <StatsGrid>
         <StatCard color="#6366f1">
@@ -1307,7 +1307,7 @@ const ParentAttendance = () => {
           <div className="lbl">Rate</div>
         </StatCard>
       </StatsGrid>
- 
+
       {/* Table */}
       <Card style={{ padding: 0, overflow: 'hidden' }}>
         {history.length === 0 ? (
@@ -1363,5 +1363,5 @@ const ParentAttendance = () => {
     </Page>
   );
 };
- 
+
 export default ParentAttendance;

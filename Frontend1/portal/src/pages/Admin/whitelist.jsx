@@ -1,280 +1,3 @@
-// import React, { useState, useEffect,useContext } from "react";
-// import styled from "styled-components";
-// import { motion } from "framer-motion";
-// import api from "../../api/api"; // your Axios instance
-// import { FaPlus, FaTrash } from "react-icons/fa";
-// import { AuthContext,AuthProvider } from "../Auth/AuthContext";
-// import {  AnimatePresence } from "framer-motion";
-
-
-// const WhitelistContainer = styled.div`
-//   padding: 2rem;
-//   color: ${({ theme }) => theme.text};
-//   background: ${({ theme }) => theme.bg};
-//   min-height: 100vh;
-//   transition: all 0.3s ease;
-// `;
-
-// const Header = styled.div`
-//   display: flex;
-//   justify-content: space-between;
-//   align-items: center;
-//   margin-bottom: 2rem;
-//   flex-wrap: wrap;
-// `;
-
-// const Title = styled.h2`
-//   font-size: 1.8rem;
-//   font-weight: 700;
-// `;
-
-// const AddButton = styled.button`
-//   background: #007bff;
-//   color: white;
-//   border: none;
-//   border-radius: 10px;
-//   padding: 0.7rem 1.3rem;
-//   font-weight: 600;
-//   cursor: pointer;
-//   transition: background 0.3s ease;
-
-//   &:hover {
-//     background: #0056b3;
-//   }
-// `;
-
-// const Table = styled.table`
-//   width: 100%;
-//   border-collapse: collapse;
-//   background: ${({ theme }) => theme.card};
-//   border-radius: 10px;
-//   overflow: hidden;
-// `;
-
-// const Th = styled.th`
-//   text-align: left;
-//   background: ${({ theme }) => theme.secondary};
-//   padding: 1rem;
-//   font-size: 1rem;
-//   color: white;
-// `;
-
-// const Td = styled.td`
-//   padding: 1rem;
-//   border-bottom: 1px solid ${({ theme }) => theme.border};
-// `;
-
-// const Empty = styled.p`
-//   text-align: center;
-//   padding: 2rem;
-//   color: gray;
-// `;
-
-// const Modal = styled(motion.div)`
-//   position: fixed;
-//   inset: 0;
-//   display: flex;
-//   align-items: center;
-//   justify-content: center;
-//   background: rgba(0, 0, 0, 0.5);
-// `;
-
-// const ModalContent = styled.div`
-//   background: white;
-//   border-radius: 16px;
-//   padding: 2rem;
-//   width: 400px;
-//   max-width: 90%;
-// `;
-
-// const Input = styled.input`
-//   width: 100%;
-//   padding: 0.8rem;
-//   margin-bottom: 1rem;
-//   border: 1px solid #ddd;
-//   border-radius: 8px;
-// `;
-
-// const Select = styled.select`
-//   width: 100%;
-//   padding: 0.8rem;
-//   margin-bottom: 1rem;
-//   border: 1px solid #ddd;
-//   border-radius: 8px;
-// `;
-
-// const SubmitButton = styled.button`
-//   width: 100%;
-//   background: #28a745;
-//   color: white;
-//   border: none;
-//   padding: 0.8rem;
-//   font-weight: 600;
-//   border-radius: 8px;
-//   cursor: pointer;
-//   transition: 0.3s;
-//   &:hover {
-//     background: #218838;
-//   }
-// `;
-
-// const DeleteButton = styled.button`
-//   background: #dc3545;
-//   color: white;
-//   border: none;
-//   border-radius: 6px;
-//   padding: 0.5rem 0.8rem;
-//   cursor: pointer;
-//   transition: 0.3s;
-//   &:hover {
-//     background: #b02a37;
-//   }
-// `;
-
-// const Whitelist = () => {
-//   const { token } = useContext(AuthContext);
-  
-//   const [whitelist, setWhitelist] = useState([]);
-//   const [showModal, setShowModal] = useState(false);
-//   const [form, setForm] = useState({ email: "", role: "Student" });
-//   const [loading, setLoading] = useState(false);
-
-//   const fetchWhitelist = async () => {
-//     try {
-//       const res = await api.get("api/admin/whitelist/", {
-//         headers: { Authorization: `Bearer ${token}` },
-//       });
-//       setWhitelist(res.data);
-//     } catch (err) {
-//       console.error(err);  
-//     }
-//   };
-
-//   useEffect(() => {
-//     fetchWhitelist();
-//   }, []);
-
-//   const handleAdd = async (e) => {
-//     e.preventDefault();
-//     setLoading(true);
-//     try {
-//       await api.post(
-//         "api/admin/whitelist",
-//         { email: form.email, role: form.role },
-//         { headers: { Authorization: `Bearer ${token}` } }
-//       );
-//       setForm({ email: "", role: "Student" });
-//       setShowModal(false);
-//       fetchWhitelist();
-//     } catch (err) {
-//       console.error(err);
-//       alert(err.response?.data?.message || "Failed to add email");
-//     } finally {
-//       setLoading(false);
-//     }
-//   };
-
-//   const handleDelete = async (email) => {
-//     if (!window.confirm("Remove this email from whitelist?")) return;
-//     try {
-//       await api.delete(`api/admin/whitelist/${email}`, {
-//         headers: { Authorization: `Bearer ${token}` },
-//       });
-//       fetchWhitelist();
-//     } catch (err) {
-//       console.error(err);
-//     }
-//   };
-
-//   return (
-//     <WhitelistContainer>
-//       <Header>
-//         <Title>Whitelist Management</Title>
-//         <AddButton onClick={() => setShowModal(true)}>
-//           <FaPlus /> Add Email
-//         </AddButton>
-//       </Header>
-
-//       {whitelist.length === 0 ? (
-//         <Empty>No whitelisted users found</Empty>
-//       ) : (
-//         <Table>
-//           <thead>
-//             <tr>
-//               <Th>Email</Th>
-//               <Th>Role</Th>
-//               <Th>Date Added</Th>
-//               <Th>Action</Th>
-//             </tr>
-//           </thead>
-//           <tbody>
-//             {whitelist.map((item) => (
-//               <tr key={item.email}>
-//                 <Td>{item.email}</Td>
-//                 <Td>{item.role}</Td>
-//                 <Td>{new Date(item.created_at).toLocaleString()}</Td>
-//                 <Td>
-//                   <DeleteButton onClick={() => handleDelete(item.email)}>
-//                     <FaTrash />
-//                   </DeleteButton>
-//                 </Td>
-//               </tr>
-//             ))}
-//           </tbody>
-//         </Table>
-//       )}
-
-//       <AnimatePresence>
-//         {showModal && (
-//           <Modal
-//             initial={{ opacity: 0 }}
-//             animate={{ opacity: 1 }}
-//             exit={{ opacity: 0 }}
-//             onClick={() => setShowModal(false)}
-//           >
-//             <ModalContent onClick={(e) => e.stopPropagation()}>
-//               <h3>Add to Whitelist</h3>
-//               <form onSubmit={handleAdd}>
-//                 <Input
-//                   type="email"
-//                   placeholder="Enter email"
-//                   value={form.email}
-//                   onChange={(e) =>
-//                     setForm({ ...form, email: e.target.value })
-//                   }
-//                   required
-//                 />
-//                 <Select
-//                   value={form.role}
-//                   onChange={(e) =>
-//                     setForm({ ...form, role: e.target.value })
-//                   }
-//                 >
-//                   <option value="student">Student</option>
-//                   <option value="teacher">Teacher</option>
-//                   <option value="parent">Parent</option>
-//                   <option value="admin">Admin</option>
-//                 </Select>
-//                 <SubmitButton type="submit" disabled={loading}>
-//                   {loading ? "Adding..." : "Add"}
-//                 </SubmitButton>
-//               </form>
-//             </ModalContent>
-//           </Modal>
-//         )}
-//       </AnimatePresence>
-//     </WhitelistContainer>
-//   );
-// };
-
-// export default Whitelist;
-
-
-
-
-
-/////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
 
 
 
@@ -287,7 +10,7 @@ import api from "../../api/api"; // your Axios instance
 import { FaPlus, FaTrash, FaSearch, FaSpinner } from "react-icons/fa";
 import Swal from "sweetalert2";
 import "sweetalert2/dist/sweetalert2.min.css";
-import { AuthContext } from "../Auth/AuthContext";
+import { AuthContext } from "../Auth/AuthContext.jsx";
 
 /* ---------------------- Styled components (Admin style) --------------------- */
 
@@ -459,10 +182,10 @@ const RoleBadge = styled.span`
     role === "admin"
       ? "linear-gradient(90deg,#fb923c,#ef4444)"
       : role === "teacher"
-      ? "linear-gradient(90deg,#06b6d4,#0ea5a3)"
-      : role === "parent"
-      ? "linear-gradient(90deg,#60a5fa,#7c3aed)"
-      : "linear-gradient(90deg,#34d399,#10b981)"};
+        ? "linear-gradient(90deg,#06b6d4,#0ea5a3)"
+        : role === "parent"
+          ? "linear-gradient(90deg,#60a5fa,#7c3aed)"
+          : "linear-gradient(90deg,#34d399,#10b981)"};
 `;
 
 const ActionBtn = styled.button`
@@ -502,8 +225,8 @@ const Pagination = styled.div`
 
 
 
-  //    background: ${(props) => (props.$active ? "#555" : "transparent")};
-  // color: ${(props) => (props.$active ? "white" : "inherit")};
+//    background: ${(props) => (props.$active ? "#555" : "transparent")};
+// color: ${(props) => (props.$active ? "white" : "inherit")};
 
 const PageBtn = styled.button`
   background: ${({ active, theme }) => (active ? theme.primary || "#2563eb" : "transparent")};
@@ -646,34 +369,34 @@ const Whitelist = () => {
 
 
   const handleDelete = async (email) => {
-  const result = await Swal.fire({
-    title: "Remove this email?",
-    text: `This action cannot be undone.`,
-    icon: "warning",
-    showCancelButton: true,
-    confirmButtonColor: "#d33",
-    cancelButtonColor: "#3085d6",
-    confirmButtonText: "Yes, delete it!",
-    cancelButtonText: "Cancel",
-    backdrop: true,
-  });
+    const result = await Swal.fire({
+      title: "Remove this email?",
+      text: `This action cannot be undone.`,
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#d33",
+      cancelButtonColor: "#3085d6",
+      confirmButtonText: "Yes, delete it!",
+      cancelButtonText: "Cancel",
+      backdrop: true,
+    });
 
-  if (result.isConfirmed) {
-    try {
-      await api.delete(`api/admin/whitelist/${email}`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+    if (result.isConfirmed) {
+      try {
+        await api.delete(`api/admin/whitelist/${email}`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
 
-      Swal.fire("Deleted!", "Email removed from whitelist.", "success");
+        Swal.fire("Deleted!", "Email removed from whitelist.", "success");
 
-      setShowAddModal(false); // closes modal if open
-      fetchWhitelist();
+        setShowAddModal(false); // closes modal if open
+        fetchWhitelist();
 
-    } catch (error) {
-      Swal.fire("Error", "Failed to delete email.", "error");
+      } catch (error) {
+        Swal.fire("Error", "Failed to delete email.", "error");
+      }
     }
-  }
-};
+  };
 
 
   /* ----------------------------- Render UI ----------------------------- */
@@ -808,12 +531,12 @@ const Whitelist = () => {
 
 
                 <PageBtn
-  key={`p-${pageNum}`}
-  $active={page === pageNum}
-  onClick={() => setPage(pageNum)}
->
-  {pageNum}
-</PageBtn>
+                  key={`p-${pageNum}`}
+                  $active={page === pageNum}
+                  onClick={() => setPage(pageNum)}
+                >
+                  {pageNum}
+                </PageBtn>
 
               );
             })}
@@ -847,10 +570,10 @@ const Whitelist = () => {
                 <Select
                   value={form.role}
                   onChange={(e) => setForm((f) => ({ ...f, role: e.target.value }))}
-                  style={{ color:'green' }}
+                  style={{ color: 'green' }}
                   required
                 >
-               
+
                   <option value="teacher">Teacher</option>
                   <option value="parent">Parent</option>
                   <option value="admin">Admin</option>
@@ -928,7 +651,7 @@ const ModalSubmit = styled.button`
 //   padding:10px 12px;
 //   border-radius:10px;
 //   cursor:pointer;
-  
+
 // `;
 
 

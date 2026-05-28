@@ -111,12 +111,12 @@
 import React, { useEffect, useState, useContext } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import styled, { useTheme } from 'styled-components';
-import api from '../../api/api';
+import api from '../../api/api.js';
 import {
   FaArrowLeft, FaBell, FaCalendarAlt, FaUsers,
   FaSpinner, FaExclamationTriangle,
 } from 'react-icons/fa';
-import { useToast } from '../../components/Global/Toast';
+import { useToast } from '../../components/Global/Toast.jsx';
 
 /* ══════════════════════════════════════════════════════════
    STYLED COMPONENTS
@@ -319,14 +319,14 @@ const AudienceBadge = styled.span`
     $audience === 'all'
       ? 'rgba(59, 130, 246, 0.12)'
       : $audience === 'admin'
-      ? 'rgba(168, 85, 247, 0.12)'
-      : 'rgba(16, 185, 129, 0.12)'};
+        ? 'rgba(168, 85, 247, 0.12)'
+        : 'rgba(16, 185, 129, 0.12)'};
   color: ${({ $audience }) =>
     $audience === 'all'
       ? '#1e40af'
       : $audience === 'admin'
-      ? '#6b21a8'
-      : '#065f46'};
+        ? '#6b21a8'
+        : '#065f46'};
   border-radius: 99px;
   font-size: 12px;
   font-weight: 700;

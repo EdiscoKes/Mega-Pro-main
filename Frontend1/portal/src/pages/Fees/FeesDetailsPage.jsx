@@ -6,7 +6,7 @@ import { useParams } from "react-router-dom";
 
 import styled from "styled-components";
 
-import api from "../../api/api";
+import api from "../../api/api.js";
 
 export default function FeeDetailsPage() {
 
@@ -191,7 +191,7 @@ export default function FeeDetailsPage() {
                   </td>
 
                   <td>
-                    {p.metadata?.note  || "—"}
+                    {p.metadata?.note || "—"}
                   </td>
 
                 </tr>
