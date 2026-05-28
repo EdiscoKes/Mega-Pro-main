@@ -5,6 +5,9 @@
 import pool from "../config/db.js";
 import { sendNotification } from "../utils/sendNotification.js";
 
+// const sendNotification = require("../utils/sendNotification");
+
+
 /* ======================================================
    ADD / MOVE STUDENT TO CLASS
 ====================================================== */
@@ -335,76 +338,6 @@ export const getAttendanceByClassAndDate = async (req, res) => {
   }
 };
 
-/* ======================================================
-   GET STUDENT ATTENDANCE HISTORY
-====================================================== */
-// export const getStudentAttendanceHistory = async (req, res) => {
-//   try {
-
-//     const { studentId } = req.params;
-
-//     // Student info
-//     const studentResult = await pool.query(
-//       `
-//       SELECT
-//         first_name,
-//         last_name
-
-//       FROM students
-
-//       WHERE id = $1
-//       `,
-//       [studentId]
-//     );
-
-//     // Attendance history
-//     const historyResult = await pool.query(
-//       `
-//       SELECT
-//         a.id,
-//         a.date,
-//         a.status,
-//         a.notes,
-//         a.recorded_at,
-
-//         c.name AS class_name,
-
-//         sem.name AS semester_name
-
-//       FROM attendance a
-
-//       JOIN classes c
-//       ON a.class_id = c.id
-
-//       LEFT JOIN semesters sem
-//       ON a.semester_id = sem.id
-
-//       WHERE a.student_id = $1
-
-//       ORDER BY a.date DESC
-//       `,
-//       [studentId]
-//     );
-
-//     const student = studentResult.rows[0];
-
-//     res.json({
-//       student_name: student
-//         ? `${student.first_name} ${student.last_name}`.trim()
-//         : "Unknown Student",
-
-//       attendance: historyResult.rows,
-//     });
-
-//   } catch (err) {
-
-//     console.error("❌ Student history error:", err);
-
-//     res.status(500).json({
-//       error: "Failed to fetch history",
-//     });
-//   }
-// };
 
 /* ======================================================
    GET STUDENT ATTENDANCE HISTORY

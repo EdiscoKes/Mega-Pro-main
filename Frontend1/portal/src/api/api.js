@@ -6,7 +6,7 @@
 //         'Content-Type': 'application/json',
 //     },
 // })
- 
+
 
 // // add token automatically
 // api.interceptors.request.use((config) => {
@@ -18,16 +18,30 @@
 //  export default api;
 
 
-//api.js
-import axios from 'axios';
+// //api.js
 
+// import axios from 'axios';
+// const api = axios.create({
+//   baseURL: 'https://school-backend-sxlx.onrender.com',
+//   // ...http://localhost:3000
+//   withCredentials: true, // important! sends cookies automatically
+//   headers: {
+//     'Content-Type': 'application/json',
+//   },
+// });
+
+// export default api;
+
+
+
+import axios from 'axios';
 const api = axios.create({
-  baseURL: 'http://localhost:3000',
-  withCredentials: true, // important! sends cookies automatically
+  baseURL: import.meta.env.VITE_API_URL,
+  withCredentials: true,
   headers: {
-    'Content-Type': 'application/json',
+    "Content-Type": "application/json",
   },
 });
 
+
 export default api;
- 

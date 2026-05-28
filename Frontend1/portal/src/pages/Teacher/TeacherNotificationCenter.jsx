@@ -1,8 +1,4 @@
 
-
-
-
-
 // src/pages/Teacher/TeacherNotificationCenter.jsx
 import React, { useEffect, useState } from 'react';
 import styled, { keyframes } from 'styled-components';

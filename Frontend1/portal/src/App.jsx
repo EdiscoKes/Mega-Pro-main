@@ -24,7 +24,7 @@ import ClassDetailPage  from './pages/ClassDetailPage';
 import SubjectsPage from './pages/SubjectPage';
 import TeachersPage from './pages/Teacher/TeachersPage';
 import ParentsPage from './pages/Parent/ParentPage';
-import AdminAttendance from './pages/attendance/adminAttendance';
+import AdminAttendance from './pages/attendance/AdminAttendance';
 import AdminFeesDashboard from './pages/Fees/AdminFeesDashboard';
 import AttendanceMarking from './pages/Teacher/AttendanceMarking';
 import TeacherGradingDashboard from './pages/Teacher/TeacherGrading';
