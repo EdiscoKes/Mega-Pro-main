@@ -5,8 +5,8 @@
 import React, { useState, useEffect } from 'react';
 import styled, { keyframes, useTheme } from 'styled-components';
 import { useNavigate } from 'react-router-dom';
-import api from '../api/api';
-import { useToast } from '../components/Global/Toast';
+import api from '../api/api.js';
+import { useToast } from '../components/Global/Toast.jsx';
 import {
   FaPlus, FaTicketAlt, FaQuestionCircle, FaClock,
   FaChevronDown, FaReply, FaArrowLeft,

@@ -2,8 +2,8 @@
 
 import React, { useState, useEffect, useContext } from "react";
 import styled, { useTheme } from "styled-components";
-import api from "../../api/api";
-import { AuthContext } from "../Auth/AuthContext";
+import api from "../../api/api.js";
+import { AuthContext } from "../Auth/AuthContext.jsx";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import { useNavigate } from "react-router-dom";
@@ -20,7 +20,7 @@ import {
   FaClock,
   FaUsers,
 } from "react-icons/fa";
-import { useToast } from "../../components/Global/Toast";
+import { useToast } from "../../components/Global/Toast.jsx";
 
 const STATUS_OPTIONS = {
   Present: { color: "#10b981", icon: <FaUserCheck size={11} /> },

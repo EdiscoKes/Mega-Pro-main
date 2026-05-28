@@ -1,8 +1,8 @@
 
 import React, { useState, createContext, useMemo, useCallback } from 'react';
 import { ThemeProvider } from 'styled-components';
-import { darkTheme, lightTheme } from '../styles/Themes';
-import { GlobalStyles } from '../styles/GlobalStyles';
+import { darkTheme, lightTheme } from '../styles/Themes.js';
+import { GlobalStyles } from '../styles/GlobalStyles.js';
 
 export const ThemeContext = createContext();
 

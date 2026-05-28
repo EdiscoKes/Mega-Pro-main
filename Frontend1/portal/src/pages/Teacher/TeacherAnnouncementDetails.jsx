@@ -64,12 +64,12 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import styled, { useTheme } from 'styled-components';
-import api from '../../api/api';
+import api from '../../api/api.js';
 import {
   FaArrowLeft, FaBell, FaCalendarAlt, FaSpinner,
   FaExclamationTriangle,
 } from 'react-icons/fa';
-import { useToast } from '../../components/Global/Toast';
+import { useToast } from '../../components/Global/Toast.jsx';
 
 /* ══════════════════════════════════════════════════════════
    STYLED COMPONENTS

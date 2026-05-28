@@ -800,9 +800,9 @@
 // src/pages/Admin/TeachersPage.jsx
 import React, { useState, useEffect, useContext, useRef } from "react";
 import styled, { keyframes } from "styled-components";
-import { useToast } from "../../components/Global/Toast";
-import { AuthContext } from "../Auth/AuthContext";
-import api from "../../api/api";
+import { useToast } from "../../components/Global/Toast.jsx";
+import { AuthContext } from "../Auth/AuthContext.jsx";
+import api from "../../api/api.js";
 import {
   FaUserTie, FaChalkboardTeacher, FaBook,
   FaSearch, FaPhone, FaEnvelope, FaTrash,

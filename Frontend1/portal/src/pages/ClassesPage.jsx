@@ -3,11 +3,11 @@
 
 // src/pages/classes/ClassesPage.jsx
 import React, { useState, useEffect, useContext } from "react";
-import { Link } from "react-router-dom";      
+import { Link } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
 import styled, { keyframes } from "styled-components";
-import { AuthContext } from "../pages/Auth/AuthContext";
-import api from "../api/api";
+import { AuthContext } from "../pages/Auth/AuthContext.jsx";
+import api from "../api/api.js";
 import { FaPlus, FaEdit, FaTrash, FaUserTie, FaTimes, FaUsers, FaBook } from "react-icons/fa";
 
 const fadeIn = keyframes`
@@ -98,7 +98,7 @@ const colors = ["#3b82f6", "#10b981", "#8b5cf6", "#ec4899", "#f59e0b", "#ef4444"
 // SAFE VERSION of hexToRgba
 const hexToRgba = (hex, alpha) => {
   if (!hex || typeof hex !== "string" || !hex.startsWith("#") || hex.length < 7) {
-    return `rgba(0,0,0,${alpha})`; 
+    return `rgba(0,0,0,${alpha})`;
   }
 
   const r = parseInt(hex.slice(1, 3), 16);
@@ -393,8 +393,8 @@ export default function ClassesPage() {
     if (classes.length) {
       classes.forEach(cls => {
         api.get(`/api/class-roster/${cls.id}`).then(res => {
-          setStudentCounts(prev => ({...prev, [cls.id]: res.data.length}));
-        }).catch(() => {});
+          setStudentCounts(prev => ({ ...prev, [cls.id]: res.data.length }));
+        }).catch(() => { });
       });
     }
   }, [classes]);
@@ -419,19 +419,19 @@ export default function ClassesPage() {
   //   }
   // };
   const fetchTeachers = async () => {
-  try {
-    const res = await api.get("/api/classes/teachers"); // Use GET, not POST
-    const list = Array.isArray(res.data) 
-      ? res.data 
-      : Array.isArray(res.data.teachers) 
-        ? res.data.teachers 
-        : [];
-    setTeachers(list);
-  } catch (error) {
-    console.error("Error fetching teachers", error);
-    setTeachers([]);
-  }
-};
+    try {
+      const res = await api.get("/api/classes/teachers"); // Use GET, not POST
+      const list = Array.isArray(res.data)
+        ? res.data
+        : Array.isArray(res.data.teachers)
+          ? res.data.teachers
+          : [];
+      setTeachers(list);
+    } catch (error) {
+      console.error("Error fetching teachers", error);
+      setTeachers([]);
+    }
+  };
 
   const fetchSubjects = async () => {
     try {
@@ -563,8 +563,8 @@ export default function ClassesPage() {
   if (!user || !["admin", "teacher"].includes(user.role))
     return <Page><Alert>Unauthorized Access</Alert></Page>;
 
-  const filteredClasses = classes.filter(cls => 
-    cls.name.toLowerCase().includes(search.toLowerCase()) || 
+  const filteredClasses = classes.filter(cls =>
+    cls.name.toLowerCase().includes(search.toLowerCase()) ||
     cls.class_code.toLowerCase().includes(search.toLowerCase())
   );
 
@@ -579,11 +579,11 @@ export default function ClassesPage() {
             //   <FaBook /> Manage Subjects
             // </AddBtn>
             <Link to="/admin/subjects" style={{ textDecoration: "none" }}>
-  <AddBtn>
-   <FaBook /> Manage Subjects
-  </AddBtn>
- </Link>
-            
+              <AddBtn>
+                <FaBook /> Manage Subjects
+              </AddBtn>
+            </Link>
+
           )}
           {user.role === "admin" && (
             <AddBtn onClick={() => {
@@ -600,7 +600,7 @@ export default function ClassesPage() {
       <Grid>
         {filteredClasses.map((cls, index) => {
           const assignedTeacher = teachers.find(t => t.id === cls.teacher_id);
-          
+
           return (
             <ClassCard key={cls.id} color={colors[index % colors.length]} onClick={() => openClassDetail(cls)}>
               <ClassName>{cls.name}</ClassName>
@@ -658,10 +658,10 @@ export default function ClassesPage() {
                 <h2 style={{ fontSize: "1.8rem", marginBottom: "1rem" }}>Create New Class</h2>
                 {msg.text && <Alert success={msg.success}>{msg.text}</Alert>}
                 <form onSubmit={handleCreateClass}>
-                  <Input name="name" placeholder="Class Name" value={formData.name} onChange={(e) => setFormData({...formData, name: e.target.value})} required />
-                  <Input name="class_code" placeholder="Unique Class Code (e.g. MATH101)" value={formData.class_code} onChange={(e) => setFormData({...formData, class_code: e.target.value})} required />
-                  <Input name="grade_level" placeholder="Grade Level (e.g. Grade 10)" value={formData.grade_level} onChange={(e) => setFormData({...formData, grade_level: e.target.value})} required />
-                  <Textarea name="description" placeholder="Description (optional)" value={formData.description} onChange={(e) => setFormData({...formData, description: e.target.value})} />
+                  <Input name="name" placeholder="Class Name" value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} required />
+                  <Input name="class_code" placeholder="Unique Class Code (e.g. MATH101)" value={formData.class_code} onChange={(e) => setFormData({ ...formData, class_code: e.target.value })} required />
+                  <Input name="grade_level" placeholder="Grade Level (e.g. Grade 10)" value={formData.grade_level} onChange={(e) => setFormData({ ...formData, grade_level: e.target.value })} required />
+                  <Textarea name="description" placeholder="Description (optional)" value={formData.description} onChange={(e) => setFormData({ ...formData, description: e.target.value })} />
                   <SubmitBtn type="submit" disabled={busy}>
                     {busy ? "Creating..." : "Create Class"}
                   </SubmitBtn>
@@ -674,9 +674,9 @@ export default function ClassesPage() {
                 <h2 style={{ fontSize: "1.8rem", marginBottom: "1rem" }}>Edit Class</h2>
                 {msg.text && <Alert success={msg.success}>{msg.text}</Alert>}
                 <form onSubmit={handleUpdateClass}>
-                  <Input name="name" value={formData.name} onChange={(e) => setFormData({...formData, name: e.target.value})} required />
-                  <Input name="grade_level" value={formData.grade_level} onChange={(e) => setFormData({...formData, grade_level: e.target.value})} required />
-                  <Textarea name="description" value={formData.description} onChange={(e) => setFormData({...formData, description: e.target.value})} />
+                  <Input name="name" value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} required />
+                  <Input name="grade_level" value={formData.grade_level} onChange={(e) => setFormData({ ...formData, grade_level: e.target.value })} required />
+                  <Textarea name="description" value={formData.description} onChange={(e) => setFormData({ ...formData, description: e.target.value })} />
                   <SubmitBtn type="submit" disabled={busy}>
                     {busy ? "Updating..." : "Update Class"}
                   </SubmitBtn>
@@ -753,9 +753,9 @@ export default function ClassesPage() {
                 <h2 style={{ fontSize: "1.8rem", marginBottom: "1rem" }}>Create New Subject</h2>
                 {msg.text && <Alert success={msg.success}>{msg.text}</Alert>}
                 <form onSubmit={handleCreateSubject}>
-                  <Input name="name" placeholder="Subject Name" value={subjectFormData.name} onChange={(e) => setSubjectFormData({...subjectFormData, name: e.target.value})} required />
-                  <Input name="code" placeholder="Unique Subject Code" value={subjectFormData.code} onChange={(e) => setSubjectFormData({...subjectFormData, code: e.target.value})} required />
-                  <Textarea name="description" placeholder="Description (optional)" value={subjectFormData.description} onChange={(e) => setSubjectFormData({...subjectFormData, description: e.target.value})} />
+                  <Input name="name" placeholder="Subject Name" value={subjectFormData.name} onChange={(e) => setSubjectFormData({ ...subjectFormData, name: e.target.value })} required />
+                  <Input name="code" placeholder="Unique Subject Code" value={subjectFormData.code} onChange={(e) => setSubjectFormData({ ...subjectFormData, code: e.target.value })} required />
+                  <Textarea name="description" placeholder="Description (optional)" value={subjectFormData.description} onChange={(e) => setSubjectFormData({ ...subjectFormData, description: e.target.value })} />
                   <SubmitBtn type="submit" disabled={busy}>
                     {busy ? "Creating..." : "Create Subject"}
                   </SubmitBtn>
@@ -768,15 +768,15 @@ export default function ClassesPage() {
                 <h2 style={{ fontSize: "1.8rem", marginBottom: "1rem" }}>Edit Subject</h2>
                 {msg.text && <Alert success={msg.success}>{msg.text}</Alert>}
                 <form onSubmit={handleUpdateSubject}>
-                  <Input name="name" value={subjectFormData.name} onChange={(e) => setSubjectFormData({...subjectFormData, name: e.target.value})} required />
-                  <Input name="code" value={subjectFormData.code} onChange={(e) => setSubjectFormData({...subjectFormData, code: e.target.value})} required />
-                  <Textarea name="description" value={subjectFormData.description} onChange={(e) => setSubjectFormData({...subjectFormData, description: e.target.value})} />
+                  <Input name="name" value={subjectFormData.name} onChange={(e) => setSubjectFormData({ ...subjectFormData, name: e.target.value })} required />
+                  <Input name="code" value={subjectFormData.code} onChange={(e) => setSubjectFormData({ ...subjectFormData, code: e.target.value })} required />
+                  <Textarea name="description" value={subjectFormData.description} onChange={(e) => setSubjectFormData({ ...subjectFormData, description: e.target.value })} />
                   <SubmitBtn type="submit" disabled={busy}>
                     {busy ? "Updating..." : "Update Subject"}
                   </SubmitBtn>
                 </form>
               </>
-            )} 
+            )}
           </Modal>
         </ModalOverlay>
       )}
@@ -792,4 +792,3 @@ export default function ClassesPage() {
 
 
 
-                                          

@@ -4,58 +4,58 @@
 import React,{useEffect,useContext,useState} from 'react';
 
 import { Routes, Route, Navigate } from 'react-router-dom';
-import Login from './pages/Auth/Login';
-import Register from './pages/Auth/Register';
-import AdminDashboard from './pages/Admin/AdminDashboard';
-import TeacherDashboard from './pages/Teacher/TeacherDashboard'; 
-import ParentDashboard from './pages/Parent/ParentDashboard'; 
-import { AdminLayout, TeacherLayout, ParentLayout } from './components/Layout/RoleBasedLayout';
-import StudentsList from './pages/Students/StudentsList';
-import AddStudent from './pages/Students/AddStudents';
-import ImportStudents from './pages/Students/ImportStudent';
-import Whitelist from './pages/Admin/whitelist';
-import { ProtectedRoute, RoleRoute } from "./components/ProtectedRoutes";
-import StudentsPage from './pages/Students/StudentsPage';
-import EditStudent from './pages/Students/EditStudent';
-import StudentDetails from './pages/Students/StudentDetails';
-import Classes from './pages/ClassesPage';
-import RegisterStudent from './pages/Students/RegisterStudent';
-import ClassDetailPage  from './pages/ClassDetailPage';
-import SubjectsPage from './pages/SubjectPage';
-import TeachersPage from './pages/Teacher/TeachersPage';
-import ParentsPage from './pages/Parent/ParentPage';
-import AdminAttendance from './pages/attendance/AdminAttendance';
-import AdminFeesDashboard from './pages/Fees/AdminFeesDashboard';
-import AttendanceMarking from './pages/Teacher/AttendanceMarking';
-import TeacherGradingDashboard from './pages/Teacher/TeacherGrading';
-import TeacherGrading from './pages/Teacher/TeacherGrading';
-import TeacherClasses from './pages/Teacher/TeacherClasses';
-import TeacherStudentReport from './pages/Teacher/TeacherStudentReport';
-import StudentAttendanceHistory from './pages/Teacher/StudentAttendanceHistory';
-import ParentAttendance from './pages/attendance/ParentAttendance';
-import ParentFees from './pages/Parent/ParentFees';
-import ParentStudentReport from './pages/Parent/ParentStudentReport';
-import AdminNotifications from './pages/Admin/AdminNotifications';
-import AdminMyAnnouncements from './pages/Admin/AdminMyAnnouncements';
-import AnnouncementDetail from './pages/Admin/AnnoucementDetail';
-import NotificationCenter from './pages/Parent/NotificationCenter';
-import AnnouncementDetails from './pages/Parent/AnnouncementDetails';
-import TeacherNotificationCenter from './pages/Teacher/TeacherNotificationCenter';
-import TeacherAnnouncementDetails from './pages/Teacher/TeacherAnnouncementDetails';
-import AdminSemesters from './pages/Admin/AdminSemesters';
-import FeeDetailsPage from './pages/Fees/FeesDetailsPage'
-import { requestNotificationPermission } from"../src/services/notificationService";
-import { AuthContext } from "../src/pages/Auth/AuthContext";
+import Login from './pages/Auth/Login.jsx';
+import Register from './pages/Auth/Register.jsx';
+import AdminDashboard from './pages/Admin/AdminDashboard.jsx';
+import TeacherDashboard from './pages/Teacher/TeacherDashboard.jsx'; 
+import ParentDashboard from './pages/Parent/ParentDashboard.jsx'; 
+import { AdminLayout, TeacherLayout, ParentLayout } from './components/Layout/RoleBasedLayout.jsx';
+import StudentsList from './pages/Students/StudentsList.jsx';
+import AddStudent from './pages/Students/AddStudents.jsx';
+import ImportStudents from './pages/Students/ImportStudent.jsx';
+import Whitelist from './pages/Admin/whitelist.jsx';
+import { ProtectedRoute, RoleRoute } from "./components/ProtectedRoutes.jsx";
+import StudentsPage from './pages/Students/StudentsPage.jsx';
+import EditStudent from './pages/Students/EditStudent.jsx';
+import StudentDetails from './pages/Students/StudentDetails.jsx';
+import Classes from './pages/ClassesPage.jsx';
+import RegisterStudent from './pages/Students/RegisterStudent.jsx';
+import ClassDetailPage  from './pages/ClassDetailPage.jsx';
+import SubjectsPage from './pages/SubjectPage.jsx';
+import TeachersPage from './pages/Teacher/TeachersPage.jsx';
+import ParentsPage from './pages/Parent/ParentPage.jsx';
+import AdminAttendance from './pages/attendance/AdminAttendance.jsx';
+import AdminFeesDashboard from './pages/Fees/AdminFeesDashboard.jsx';
+import AttendanceMarking from './pages/Teacher/AttendanceMarking.jsx';
+import TeacherGradingDashboard from './pages/Teacher/TeacherGrading.jsx';
+import TeacherGrading from './pages/Teacher/TeacherGrading.jsx';
+import TeacherClasses from './pages/Teacher/TeacherClasses.jsx';
+import TeacherStudentReport from './pages/Teacher/TeacherStudentReport.jsx';
+import StudentAttendanceHistory from './pages/Teacher/StudentAttendanceHistory.jsx';
+import ParentAttendance from './pages/attendance/ParentAttendance.jsx';
+import ParentFees from './pages/Parent/ParentFees.jsx';
+import ParentStudentReport from './pages/Parent/ParentStudentReport.jsx';
+import AdminNotifications from './pages/Admin/AdminNotifications.jsx';
+import AdminMyAnnouncements from './pages/Admin/AdminMyAnnouncements.jsx';
+import AnnouncementDetail from './pages/Admin/AnnoucementDetail.jsx';
+import NotificationCenter from './pages/Parent/NotificationCenter.jsx';
+import AnnouncementDetails from './pages/Parent/AnnouncementDetails.jsx';
+import TeacherNotificationCenter from './pages/Teacher/TeacherNotificationCenter.jsx';
+import TeacherAnnouncementDetails from './pages/Teacher/TeacherAnnouncementDetails.jsx';
+import AdminSemesters from './pages/Admin/AdminSemesters.jsx';
+import FeeDetailsPage from './pages/Fees/FeesDetailsPage.jsx'
+import { requestNotificationPermission } from"../src/services/notificationService.js";
+import { AuthContext } from "../src/pages/Auth/AuthContext.jsx";
 
-import ForgotPassword from './pages/Auth/ForgotPasswordOTP';
-import ResetPassword from './pages/Auth/VerifyOtpReset';
-import HelpCenter from './pages/helpCenter';
-import AdminHelpCenter from './pages/Admin/adminHepCenter';
-import ParentDetailPage from './pages/Parent/ParentDetailPage';
+import ForgotPassword from './pages/Auth/ForgotPasswordOTP.jsx';
+import ResetPassword from './pages/Auth/VerifyOtpReset.jsx';
+import HelpCenter from './pages/helpCenter.jsx';
+import AdminHelpCenter from './pages/Admin/adminHepCenter.jsx';
+import ParentDetailPage from './pages/Parent/ParentDetailPage.jsx';
 import { ThemeProvider } from "styled-components";
-import { lightTheme, darkTheme } from './styles/Themes'
+import { lightTheme, darkTheme } from './styles/Themes.js'
 
-import AdminStudentReport from './pages/Admin/AdminStudentReport';
+import AdminStudentReport from './pages/Admin/AdminStudentReport.jsx';
  
 // Add this route inside the Admin <Route path="/admin"> block,
 // alongside the existing students/:studentId/reports route:
@@ -63,8 +63,8 @@ import AdminStudentReport from './pages/Admin/AdminStudentReport';
 
 
 
-import { ToastProvider } from './components/Global/Toast';
-import { ThemeContextProvider } from './context/ThemeContext';
+import { ToastProvider } from './components/Global/Toast.jsx';
+import { ThemeContextProvider } from './context/ThemeContext.jsx';
 
 
 

@@ -5,7 +5,7 @@
 import React, { useEffect, useState } from 'react';
 import styled, { keyframes, useTheme } from 'styled-components';
 import { Link } from 'react-router-dom';
-import api from "../../api/api";
+import api from "../../api/api.js";
 import {
   FaUserGraduate, FaCalendarCheck, FaMoneyBillWave,
   FaChartLine, FaBullseye, FaCalendarAlt, FaClock,

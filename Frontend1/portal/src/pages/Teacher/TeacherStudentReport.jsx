@@ -325,7 +325,7 @@
 //             </table>
 //           </ReportTableWrapper>
 
-        
+
 //             {/* <strong>Grading Scale:</strong><br />
 //             A (90–100) • A- (85–89) • B+ (80–84) • B (75–79) • B- (70–74)<br />
 //             C+ (65–69) • C (60–64) • C- (55–59) • D (50–54) • F (&lt;50) */}
@@ -346,7 +346,7 @@
 //     </tbody>
 //   </table>
 // </GradingScale>
-          
+
 //         </ReportCard>
 //       </div>
 //     </PageContainer>
@@ -715,10 +715,10 @@ import React, { useEffect, useState, useRef } from 'react';
 import styled, { useTheme } from 'styled-components';
 import { useParams, useNavigate } from 'react-router-dom';
 import { FaArrowLeft, FaUserGraduate, FaFilePdf, FaSpinner } from 'react-icons/fa';
-import api from "../../api/api";
+import api from "../../api/api.js";
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
-import { useToast } from '../../components/Global/Toast';
+import { useToast } from '../../components/Global/Toast.jsx';
 
 /* =========================================================
    STYLED COMPONENTS
@@ -990,7 +990,7 @@ const TeacherStudentReport = () => {
 
     setExporting(true);
     try {
-      const canvas = await html2canvas(reportRef.current, { 
+      const canvas = await html2canvas(reportRef.current, {
         scale: 2,
         useCORS: true,
         backgroundColor: theme.background
@@ -1114,44 +1114,44 @@ const TeacherStudentReport = () => {
 
 
           <GradingScale>
-  <strong style={{ fontSize: '1.1rem' }}>Grading Scale</strong>
-  
-  <ScaleGrid>
-    <ScaleItem color="#10b981">
-      <strong>A</strong> (90 - 100) — <span>Excellent</span>
-    </ScaleItem>
-    <ScaleItem color="#10b981">
-      <strong>A-</strong> (85 - 89) — <span>Excellent</span>
-    </ScaleItem>
+            <strong style={{ fontSize: '1.1rem' }}>Grading Scale</strong>
 
-    <ScaleItem color="#22c55e">
-      <strong>B+</strong> (80 - 84) — <span>Very Good</span>
-    </ScaleItem>
-    <ScaleItem color="#22c55e">
-      <strong>B</strong> (75 - 79) — <span>Good</span>
-    </ScaleItem>
-    <ScaleItem color="#22c55e">
-      <strong>B-</strong> (70 - 74) — <span>Good</span>
-    </ScaleItem>
+            <ScaleGrid>
+              <ScaleItem color="#10b981">
+                <strong>A</strong> (90 - 100) — <span>Excellent</span>
+              </ScaleItem>
+              <ScaleItem color="#10b981">
+                <strong>A-</strong> (85 - 89) — <span>Excellent</span>
+              </ScaleItem>
 
-    <ScaleItem color="#eab308">
-      <strong>C+</strong> (65 - 69) — <span>Satisfactory</span>
-    </ScaleItem>
-    <ScaleItem color="#eab308">
-      <strong>C</strong> (60 - 64) — <span>Satisfactory</span>
-    </ScaleItem>
-    <ScaleItem color="#eab308">
-      <strong>C-</strong> (55 - 59) — <span>Fair</span>
-    </ScaleItem>
+              <ScaleItem color="#22c55e">
+                <strong>B+</strong> (80 - 84) — <span>Very Good</span>
+              </ScaleItem>
+              <ScaleItem color="#22c55e">
+                <strong>B</strong> (75 - 79) — <span>Good</span>
+              </ScaleItem>
+              <ScaleItem color="#22c55e">
+                <strong>B-</strong> (70 - 74) — <span>Good</span>
+              </ScaleItem>
 
-    <ScaleItem color="#f97316">
-      <strong>D</strong> (50 - 54) — <span>Poor</span>
-    </ScaleItem>
-    <ScaleItem color="#ef4444">
-      <strong>F</strong> (Below 50) — <span>Failing</span>
-    </ScaleItem>
-  </ScaleGrid>
-</GradingScale>
+              <ScaleItem color="#eab308">
+                <strong>C+</strong> (65 - 69) — <span>Satisfactory</span>
+              </ScaleItem>
+              <ScaleItem color="#eab308">
+                <strong>C</strong> (60 - 64) — <span>Satisfactory</span>
+              </ScaleItem>
+              <ScaleItem color="#eab308">
+                <strong>C-</strong> (55 - 59) — <span>Fair</span>
+              </ScaleItem>
+
+              <ScaleItem color="#f97316">
+                <strong>D</strong> (50 - 54) — <span>Poor</span>
+              </ScaleItem>
+              <ScaleItem color="#ef4444">
+                <strong>F</strong> (Below 50) — <span>Failing</span>
+              </ScaleItem>
+            </ScaleGrid>
+          </GradingScale>
 
         </Card>
       </div>

@@ -14,10 +14,10 @@ import {
     FaChartBar,
     FaShieldAlt,
 } from 'react-icons/fa';
-import api from '../../api/api';
+import api from '../../api/api.js';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
-import { useToast } from '../../components/Global/Toast';
+import { useToast } from '../../components/Global/Toast.jsx';
 
 /* ─────────────────────────────────────────────
    GRADE HELPERS

@@ -5,8 +5,8 @@
 // src/pages/Admin/AdminNotifications.jsx
 import React, { useState, useEffect } from 'react';
 import styled, { keyframes, useTheme } from 'styled-components';
-import api from '../../api/api';
-import { useToast } from '../../components/Global/Toast';
+import api from '../../api/api.jsx';
+import { useToast } from '../../components/Global/Toast.jsx';
 import {
   FaBell, FaPlus, FaTimes, FaUser, FaUsers,
   FaExclamationTriangle, FaPaperPlane,

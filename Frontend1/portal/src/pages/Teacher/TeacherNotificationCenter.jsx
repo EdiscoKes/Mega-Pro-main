@@ -8,8 +8,8 @@ import {
   FaEnvelopeOpen, FaCheckDouble, FaFilter,
   FaExclamationCircle,
 } from 'react-icons/fa';
-import api from '../../api/api';
-import { useToast } from '../../components/Global/Toast';
+import api from '../../api/api.js';
+import { useToast } from '../../components/Global/Toast.jsx';
 
 /* ══════════════════════════════════════════
    ANIMATIONS

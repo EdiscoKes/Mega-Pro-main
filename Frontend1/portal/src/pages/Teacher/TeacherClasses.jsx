@@ -1936,10 +1936,10 @@
 import React, { useEffect, useState, useContext } from 'react';
 import styled, { useTheme } from 'styled-components';
 import { FaUsers, FaChevronRight, FaHome, FaArrowLeft } from 'react-icons/fa';
-import { AuthContext } from "../Auth/AuthContext";
-import api from "../../api/api";
+import { AuthContext } from "../Auth/AuthContext.jsx";
+import api from "../../api/api.js";
 import { useNavigate } from 'react-router-dom';
-import { useToast } from '../../components/Global/Toast';
+import { useToast } from '../../components/Global/Toast.jsx';
 
 /* ══════════════════════════════════════════════════════════
    STYLED COMPONENTS
