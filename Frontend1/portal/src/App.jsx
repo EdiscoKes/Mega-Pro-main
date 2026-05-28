@@ -50,7 +50,7 @@ import { AuthContext } from "../src/pages/Auth/AuthContext.jsx";
 import ForgotPassword from './pages/Auth/ForgotPasswordOTP.jsx';
 import ResetPassword from './pages/Auth/VerifyOtpReset.jsx';
 import HelpCenter from './pages/HelpCenter.jsx';
-import AdminHelpCenter from './pages/Admin/adminHepCenter.jsx';
+import AdminHelpCenter from './pages/Admin/AdminHepCenter.jsx';
 import ParentDetailPage from './pages/Parent/ParentDetailPage.jsx';
 import { ThemeProvider } from "styled-components";
 import { lightTheme, darkTheme } from './styles/Themes.js'
