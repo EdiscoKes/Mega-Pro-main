@@ -62,7 +62,7 @@ app.use(cookieParser());
 
 
 app.use(cors({
-  origin: "http://localhost:5173", // React Vite frontend URL
+  origin: "https://mega-pro-main-4qie3bab0-edwardkoranteng2002-7023s-projects.vercel.app", // React Vite frontend URL
   credentials: true, // Allow cookies to be sent
 }));
 
