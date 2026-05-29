@@ -74,11 +74,19 @@ exports.login = async (req, res) => {
       device_info: req.headers["user-agent"],
     });
 
+    // res.cookie("token", token, {
+    //   httpOnly: true,
+    //   sameSite: "none",
+    //   maxAge: 24 * 60 * 60 * 1000,
+    // });
     res.cookie("token", token, {
       httpOnly: true,
-      sameSite: "none",
+      secure: true, // REQUIRED on HTTPS production
+      sameSite: "none", // REQUIRED for Vercel <-> Render
       maxAge: 24 * 60 * 60 * 1000,
+      path: "/",
     });
+
 
     res.json({ user });
   } catch (error) {
@@ -87,19 +95,6 @@ exports.login = async (req, res) => {
   }
 };
 
-// Verify session using cookie
-// exports.verifySession = (req, res) => {
-//   try {
-//     const token = req.cookies?.token;
-//     if (!token) return res.status(401).json({ valid: false, message: 'No token found' });
-
-//     const decoded = jwt.verify(token, process.env.JWT_SECRET);
-//     res.json({ valid: true, user: decoded });
-//   } catch (err) {
-//     console.error("Token verification failed:", err);
-//     res.status(401).json({ valid: false, message: 'Invalid or expired token' });
-//   }
-// };
 
 // Verify session using cookie
 exports.verifySession = async (req, res) => {
@@ -164,21 +159,33 @@ exports.verifySession = async (req, res) => {
 //   res.json({ message: 'Logged out successfully' });
 // };
 
+// exports.logout = (req, res) => {
+//   // res.clearCookie("token", {
+//   //   httpOnly: true,
+//   //   sameSite: "lax",
+//   //   secure: process.env.NODE_ENV === "production",
+//   //   path: "/",
+//   // });
+//   res.cookie("token", token, {
+//     httpOnly: true,
+//     sameSite: "none",   // ✅ required for cross-site requests
+//     secure: true,       // ✅ required when sameSite is "none"
+//     // maxAge: 24 * 60 * 60 * 1000,
+//     path: "/",
+//   });
+//   req.session.destroy();
+//   return res.json({ message: "Logged out successfully" });
+// };
+
 exports.logout = (req, res) => {
-  // res.clearCookie("token", {
-  //   httpOnly: true,
-  //   sameSite: "lax",
-  //   secure: process.env.NODE_ENV === "production",
-  //   path: "/",
-  // });
-  res.cookie("token", token, {
+  res.clearCookie("token", {
     httpOnly: true,
-    sameSite: "none",   // ✅ required for cross-site requests
-    secure: true,       // ✅ required when sameSite is "none"
-    // maxAge: 24 * 60 * 60 * 1000,
+    secure: true,
+    sameSite: "none",
     path: "/",
   });
-  req.session.destroy();
-  return res.json({ message: "Logged out successfully" });
-};
 
+  res.json({
+    message: "Logged out successfully",
+  });
+};

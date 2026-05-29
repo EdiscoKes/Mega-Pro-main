@@ -67,8 +67,11 @@ app.use(cookieParser());
 // }));
 
 app.use(cors({
-  origin: "https://mega-pro-main.vercel.app", // real domain
+  // origin: "https://mega-pro-main.vercel.app", // real domain
+  origin: process.env.FRONTEND_URL,
   credentials: true,
+  methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"],
 }));
 
 
