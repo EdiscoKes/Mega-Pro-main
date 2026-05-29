@@ -50,6 +50,8 @@ const cookieParser = require('cookie-parser');
 dotenv.config();
 const app = express();
 
+app.set("trust proxy", 1);
+
 
 app.use(cors({
   // origin: "https://mega-pro-main.vercel.app", // real domain
