@@ -174,9 +174,38 @@ const FormGroup = styled.div`
   margin-bottom: 22px;
 `;
 
+// const FloatingInput = styled.input`
+//   width: 100%;
+//   padding: 18px 48px 18px 18px;
+
+//   border-radius: 14px;
+//   border: 2px solid ${({ theme }) => theme.border};
+
+//   background: ${({ theme }) => theme.surface};
+//   color: ${({ theme }) => theme.text};
+
+//   font-size: 15px;
+//   outline: none;
+
+//   transition: all 0.25s;
+
+//   &:focus {
+//     border-color: ${({ theme }) => theme.primary};
+//     box-shadow: 0 0 0 4px ${({ theme }) => theme.primary}25;
+//   }
+
+//   &:focus + label,
+//   &:not(:placeholder-shown) + label {
+//     top: 6px;
+//     font-size: 12px;
+//     color: ${({ theme }) => theme.primary};
+//     background: ${({ theme }) => theme.surface};
+//     padding: 0 6px;
+//   }
+// `;
 const FloatingInput = styled.input`
   width: 100%;
-  padding: 18px 48px 18px 18px;
+  padding: 22px 48px 10px 18px;   /* ← top padding larger, bottom smaller */
 
   border-radius: 14px;
   border: 2px solid ${({ theme }) => theme.border};
@@ -196,24 +225,33 @@ const FloatingInput = styled.input`
 
   &:focus + label,
   &:not(:placeholder-shown) + label {
-    top: 6px;
-    font-size: 12px;
+    top: 8px;                      /* ← floats to top area, not mid */
+    transform: translateY(0);
+    font-size: 11px;
     color: ${({ theme }) => theme.primary};
-    background: ${({ theme }) => theme.surface};
-    padding: 0 6px;
   }
 `;
 
+// const FloatingLabel = styled.label`
+//   position: absolute;
+//   left: 14px;
+//   top: 16px;
+//   font-size: 14px;
+//   color: ${({ theme }) => theme.muted};
+//   pointer-events: none;
+//   transition: 0.2s ease;
+// `;
 const FloatingLabel = styled.label`
   position: absolute;
-  left: 14px;
-  top: 16px;
+  left: 18px;
+  top: 50%;
+  transform: translateY(-50%);    /* ← centers it initially */
   font-size: 14px;
   color: ${({ theme }) => theme.muted};
   pointer-events: none;
-  transition: 0.2s ease;
+  transition: top 0.2s ease, font-size 0.2s ease, color 0.2s ease, transform 0.2s ease;
+  line-height: 1;
 `;
-
 /* =========================
    PASSWORD TOGGLE
 ========================= */
