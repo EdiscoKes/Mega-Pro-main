@@ -47,10 +47,17 @@ const cookieParser = require('cookie-parser');
 
 
 
-
 dotenv.config();
 const app = express();
 
+
+app.use(cors({
+  // origin: "https://mega-pro-main.vercel.app", // real domain
+  origin: process.env.FRONTEND_URL,
+  credentials: true,
+  methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"],
+}));
 
 // app.use(cors());
 app.use(express.json());
@@ -66,13 +73,7 @@ app.use(cookieParser());
 //   credentials: true, // Allow cookies to be sent
 // }));
 
-app.use(cors({
-  // origin: "https://mega-pro-main.vercel.app", // real domain
-  origin: process.env.FRONTEND_URL,
-  credentials: true,
-  methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
-  allowedHeaders: ["Content-Type", "Authorization"],
-}));
+
 
 
 app.use('/api/users', userRoutes);
