@@ -76,7 +76,7 @@ exports.login = async (req, res) => {
 
     res.cookie("token", token, {
       httpOnly: true,
-      sameSite: "lax",
+      sameSite: "none",
       maxAge: 24 * 60 * 60 * 1000,
     });
 
@@ -159,10 +159,10 @@ exports.verifySession = async (req, res) => {
 };
 
 // Logout example
-exports.logout = (req, res) => {
-  res.clearCookie('token', { httpOnly: true, sameSite: 'lax' });
-  res.json({ message: 'Logged out successfully' });
-};
+// exports.logout = (req, res) => {
+//   res.clearCookie('token', { httpOnly: true, sameSite: 'lax' });
+//   res.json({ message: 'Logged out successfully' });
+// };
 
 exports.logout = (req, res) => {
   // res.clearCookie("token", {
@@ -175,7 +175,7 @@ exports.logout = (req, res) => {
     httpOnly: true,
     sameSite: "none",   // ✅ required for cross-site requests
     secure: true,       // ✅ required when sameSite is "none"
-    maxAge: 24 * 60 * 60 * 1000,
+    // maxAge: 24 * 60 * 60 * 1000,
     path: "/",
   });
   req.session.destroy();
