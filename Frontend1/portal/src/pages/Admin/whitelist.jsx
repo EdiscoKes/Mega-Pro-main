@@ -1556,6 +1556,31 @@ const Whitelist = () => {
   };
 
   /* ── open profile drawer ── */
+  // const openDrawer = async (item) => {
+  //   setDrawerItem(item);
+  //   setDrawerUser(null);
+
+  //   if (!item.used) return; // not registered yet, nothing to fetch
+
+  //   setDrawerLoading(true);
+  //   try {
+  //     // Fetch the registered user by email
+  //     const res = await api.get(`api/admin/users/by-email/${encodeURIComponent(item.email)}`, {
+  //       headers: { Authorization: `Bearer ${token}` },
+  //     });
+  //     setDrawerUser(res.data?.user || res.data || null);
+  //   } catch {
+  //     setDrawerUser(null);
+  //   } finally {
+  //     setDrawerLoading(false);
+  //   }
+  // };
+
+
+
+  // Replace the openDrawer function and the DrawerBody JSX section
+
+  /* ── open profile drawer ── */
   const openDrawer = async (item) => {
     setDrawerItem(item);
     setDrawerUser(null);
@@ -1564,12 +1589,12 @@ const Whitelist = () => {
 
     setDrawerLoading(true);
     try {
-      // Fetch the registered user by email
       const res = await api.get(`api/admin/users/by-email/${encodeURIComponent(item.email)}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       setDrawerUser(res.data?.user || res.data || null);
-    } catch {
+    } catch (err) {
+      console.error("Failed to fetch user profile:", err);
       setDrawerUser(null);
     } finally {
       setDrawerLoading(false);
@@ -1866,7 +1891,7 @@ const Whitelist = () => {
                   <>
                     <ProfileName>
                       {drawerUser
-                        ? `${drawerUser.first_name} ${drawerUser.last_name}`
+                        ? `${drawerUser.first_name ?? ""} ${drawerUser.last_name ?? ""}`.trim() || drawerItem.email
                         : "Not yet registered"}
                     </ProfileName>
                     <ProfileRole role={drawerItem.role?.toLowerCase()}>
@@ -1874,6 +1899,7 @@ const Whitelist = () => {
                     </ProfileRole>
 
                     <InfoGrid>
+                      {/* Email — always shown */}
                       <InfoRow>
                         <InfoIcon color="#2563eb"><FaEnvelope size={13} /></InfoIcon>
                         <InfoContent>
@@ -1882,26 +1908,27 @@ const Whitelist = () => {
                         </InfoContent>
                       </InfoRow>
 
-                      {drawerUser?.phone && (
-                        <InfoRow>
-                          <InfoIcon color="#10b981"><FaPhone size={13} /></InfoIcon>
-                          <InfoContent>
-                            <InfoTitle>Phone</InfoTitle>
-                            <InfoValue>{drawerUser.phone}</InfoValue>
-                          </InfoContent>
-                        </InfoRow>
-                      )}
+                      {/* Phone — shown always, "None" if missing */}
+                      <InfoRow>
+                        <InfoIcon color="#10b981"><FaPhone size={13} /></InfoIcon>
+                        <InfoContent>
+                          <InfoTitle>Phone</InfoTitle>
+                          <InfoValue>{drawerUser?.phone || "None"}</InfoValue>
+                        </InfoContent>
+                      </InfoRow>
 
-                      {drawerUser?.status && (
-                        <InfoRow>
-                          <InfoIcon color="#f59e0b"><FaShieldAlt size={13} /></InfoIcon>
-                          <InfoContent>
-                            <InfoTitle>Account Status</InfoTitle>
-                            <InfoValue style={{ textTransform: "capitalize" }}>{drawerUser.status}</InfoValue>
-                          </InfoContent>
-                        </InfoRow>
-                      )}
+                      {/* Account Status — shown always, "None" if missing */}
+                      <InfoRow>
+                        <InfoIcon color="#f59e0b"><FaShieldAlt size={13} /></InfoIcon>
+                        <InfoContent>
+                          <InfoTitle>Account Status</InfoTitle>
+                          <InfoValue style={{ textTransform: "capitalize" }}>
+                            {drawerUser?.status || "None"}
+                          </InfoValue>
+                        </InfoContent>
+                      </InfoRow>
 
+                      {/* Whitelisted On — always shown */}
                       <InfoRow>
                         <InfoIcon color="#8b96a6"><FaCalendarAlt size={13} /></InfoIcon>
                         <InfoContent>
@@ -1914,36 +1941,37 @@ const Whitelist = () => {
                         </InfoContent>
                       </InfoRow>
 
-                      {drawerUser?.created_at && (
-                        <InfoRow>
-                          <InfoIcon color="#06b6d4"><FaCheckCircle size={13} /></InfoIcon>
-                          <InfoContent>
-                            <InfoTitle>Registered On</InfoTitle>
-                            <InfoValue>
-                              {new Date(drawerUser.created_at).toLocaleDateString("en-GB", {
+                      {/* Registered On — shown always, "None" if not registered */}
+                      <InfoRow>
+                        <InfoIcon color="#06b6d4"><FaCheckCircle size={13} /></InfoIcon>
+                        <InfoContent>
+                          <InfoTitle>Registered On</InfoTitle>
+                          <InfoValue>
+                            {drawerUser?.created_at
+                              ? new Date(drawerUser.created_at).toLocaleDateString("en-GB", {
                                 day: "2-digit", month: "long", year: "numeric"
-                              })}
-                            </InfoValue>
-                          </InfoContent>
-                        </InfoRow>
-                      )}
+                              })
+                              : "None"}
+                          </InfoValue>
+                        </InfoContent>
+                      </InfoRow>
                     </InfoGrid>
 
-                    {/* registration status badge */}
-                    <StatusBadge registered={drawerItem.used}>
-                      {drawerItem.used
+                    {/* Status badge — based on actual drawerUser presence, not just item.used flag */}
+                    <StatusBadge registered={!!drawerUser}>
+                      {drawerUser
                         ? <><FaCheckCircle /> Account created</>
                         : <><FaClock /> Invitation pending</>
                       }
                     </StatusBadge>
 
-                    {!drawerItem.used && (
+                    {!drawerUser && (
                       <NotRegisteredNote>
                         This person has been whitelisted but hasn't registered yet. Share the portal link so they can create their account.
                       </NotRegisteredNote>
                     )}
 
-                    {/* delete button inside drawer */}
+                    {/* Delete button */}
                     <DeleteBtn
                       style={{ marginTop: 24, width: "100%", justifyContent: "center", padding: "11px" }}
                       onClick={() => handleDelete(drawerItem.email)}
