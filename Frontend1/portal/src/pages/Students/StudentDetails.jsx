@@ -221,9 +221,9 @@ export default function StudentDetails() {
             <ProfileMeta>
               <StudentFullName>{student.first_name} {student.last_name}</StudentFullName>
               <AdmissionTag>#{student.admission_no}</AdmissionTag>
-              <StatusBadge active={student.active}>
+              {/* <StatusBadge active={student.active}>
                 {student.active ? "Active" : "Inactive"}
-              </StatusBadge>
+              </StatusBadge> */}
             </ProfileMeta>
           </ProfileLeft>
           <EditBtn onClick={() => navigate(`/admin/students/edit/${id}`)}>
