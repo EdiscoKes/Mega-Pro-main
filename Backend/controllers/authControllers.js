@@ -233,6 +233,15 @@ exports.login = async (req, res) => {
       return res.status(403).json({ message: "Account is inactive. Contact admin." });
     }
 
+
+
+
+    // 🚨 ADD THIS CHECK
+    if (user.status !== 'active') {
+      return res.status(403).json({
+        message: `Your account is ${user.status}. Contact admin.`
+      });
+    }
     // FIXED: Use password_hash instead of password
     const isMatch = await bcrypt.compare(password, user.password_hash);
 

@@ -680,6 +680,9 @@ const errorVariants = {
   wrong_pass: { bg: "#d69e2e", icon: FaLock, label: "Wrong Password" },
   server: { bg: "#805ad5", icon: FaExclamationCircle, label: "Server Error" },
   generic: { bg: "#e53e3e", icon: FaExclamationCircle, label: "Login Failed" },
+
+  inactive: { bg: "#e53e3e", icon: FaLock, label: "Disabled Account" },
+  suspended: { bg: "#805ad5", icon: FaUserSlash, label: "Suspended Account" },
 };
 
 const ErrorBanner = styled(motion.div)`
@@ -934,6 +937,67 @@ function classifyError(err) {
   if (firebaseCode === "auth/too-many-requests") {
     return { type: "server", title: "Too Many Attempts", message: "Account temporarily locked. Try again later." };
   }
+
+
+  ////account status
+
+
+
+  if (status === 403) {
+    const msg = serverMsg;
+
+    if (msg.includes("inactive")) {
+      return {
+        type: "not_found",
+        title: "Account Disabled",
+        message: "Your account has been deactivated. Contact admin.",
+      };
+    }
+
+    if (msg.includes("suspended")) {
+      return {
+        type: "server",
+        title: "Account Suspended",
+        message: "Your account has been temporarily suspended.",
+      };
+    }
+
+    return {
+      type: "server",
+      title: "Access Denied",
+      message: "You are not allowed to log in.",
+    };
+  }
+
+
+  if (status === 403) {
+    const msg = serverMsg;
+
+    if (msg.includes("inactive")) {
+      return {
+        type: "not_found",
+        title: "Account Disabled",
+        message: "Your account has been deactivated. Contact admin.",
+      };
+    }
+
+    if (msg.includes("suspended")) {
+      return {
+        type: "server",
+        title: "Account Suspended",
+        message: "Your account has been temporarily suspended.",
+      };
+    }
+
+    return {
+      type: "server",
+      title: "Access Denied",
+      message: "You are not allowed to log in.",
+    };
+  }
+
+
+
 
   // ── Generic fallback ─────────────────────────────────────────────────────
   return {

@@ -95,6 +95,14 @@ export const loginUser = async (req, res) => {
       return res.status(400).json({ message: "Invalid email or password" });
     }
 
+
+    // 🚨 ADD THIS CHECK
+    if (user.status !== 'active') {
+      return res.status(403).json({
+        message: `Your account is ${user.status}. Contact admin.`
+      });
+    }
+
     const token = generateToken(user);
 
     delete user.password_hash;
@@ -175,5 +183,129 @@ export const getAllParents = async (req, res) => {
     res.json(result.rows);
   } catch (err) {
     res.status(500).json({ error: "Server error" });
+  }
+};
+
+
+
+
+// userController.js — add this function
+export const getUserByEmail = async (req, res) => {
+  const { email } = req.params;
+  try {
+    const result = await pool.query(
+      "SELECT id, first_name, last_name, email, role, profile_picture_url, phone, status, created_at FROM users WHERE LOWER(email) = LOWER($1)",
+      [decodeURIComponent(email)]
+    );
+    if (result.rows.length === 0) {
+      return res.status(404).json({ message: "User not found" });
+    }
+    res.json({ user: result.rows[0] });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Failed to fetch user" });
+  }
+};
+
+
+//////////update status
+
+// export const updateUserStatus = async (req, res) => {
+//   const { email } = req.params;
+//   const { status } = req.body; // active | inactive | suspended
+
+//   try {
+//     const result = await pool.query(
+//       `UPDATE users
+//        SET status = $1, updated_at = NOW()
+//        WHERE LOWER(email) = LOWER($2)
+//        RETURNING id, email, status`,
+//       [status, email]
+//     );
+
+//     if (result.rows.length === 0) {
+//       return res.status(404).json({ message: "User not found" });
+//     }
+
+//     res.json({
+//       message: "User status updated",
+//       user: result.rows[0]
+//     });
+
+//   } catch (error) {
+//     console.error(error);
+//     res.status(500).json({ message: "Failed to update status" });
+//   }
+// };
+
+
+
+
+export const updateUserStatus = async (req, res) => {
+  const { email } = req.params;
+  const { status } = req.body;
+
+  const ROOT_ADMIN_EMAIL = "edwardkoranteng2002@gmail.com";
+
+  try {
+    const target = await pool.query(
+      "SELECT * FROM users WHERE LOWER(email) = LOWER($1)",
+      [email]
+    );
+
+    if (target.rows.length === 0) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    const targetUser = target.rows[0];
+
+    // 🛑 Prevent root admin from being modified
+    if (targetUser.email.toLowerCase() === ROOT_ADMIN_EMAIL.toLowerCase()) {
+      return res.status(403).json({
+        message: "You cannot modify the root admin account."
+      });
+    }
+
+    // 🛑 Only root admin can modify other admins
+    if (
+      targetUser.role === "admin" &&
+      req.user.email.toLowerCase() !== ROOT_ADMIN_EMAIL.toLowerCase()
+    ) {
+      return res.status(403).json({
+        message: "Only the root admin can modify another admin."
+      });
+    }
+
+    // 🛑 Prevent self-deactivation
+    if (
+      req.user.email.toLowerCase() === email.toLowerCase() &&
+      status !== "active"
+    ) {
+      return res.status(400).json({
+        message: "You cannot deactivate yourself."
+      });
+    }
+
+    // 🧠 Validate status
+    const allowedStatuses = ["active", "inactive", "suspended"];
+    if (!allowedStatuses.includes(status)) {
+      return res.status(400).json({
+        message: "Invalid status value."
+      });
+    }
+
+    // ✅ UPDATE STATUS
+    await pool.query(
+      "UPDATE users SET status = $1, updated_at = NOW() WHERE LOWER(email) = LOWER($2)",
+      [status, email]
+    );
+
+    res.json({
+      message: `User status updated to ${status} successfully`
+    });
+
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Failed to update user status" });
   }
 };

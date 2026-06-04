@@ -29,6 +29,10 @@ const protect = async (req, res, next) => {
     // 4. Attach user info to request object
     req.user = user.rows[0];
 
+    if (req.user.status !== 'active') {
+      return res.status(403).json({ message: 'Account disabled' });
+    }
+
     next();
   } catch (error) {
     console.error(error);

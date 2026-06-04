@@ -37,11 +37,35 @@ exports.addToWhitelist = async (req, res) => {
 
 
 // GET ALL WHITELIST ENTRIES
+// exports.getWhitelist = async (req, res) => {
+//   try {
+//     const result = await pool.query(
+//       'SELECT * FROM whitelist ORDER BY created_at DESC'
+//     );
+
+//     res.json(result.rows);
+//   } catch (error) {
+//     console.error(error);
+//     res.status(500).json({ message: 'Failed to fetch whitelist' });
+//   }
+// };
+
+
 exports.getWhitelist = async (req, res) => {
   try {
-    const result = await pool.query(
-      'SELECT * FROM whitelist ORDER BY created_at DESC'
-    );
+    const result = await pool.query(`
+      SELECT 
+        w.id,
+        w.email,
+        w.role,
+        w.used,
+        w.created_at,
+        COALESCE(u.status, 'active') AS status
+      FROM whitelist w
+      LEFT JOIN users u 
+        ON LOWER(w.email) = LOWER(u.email)
+      ORDER BY w.created_at DESC
+    `);
 
     res.json(result.rows);
   } catch (error) {
