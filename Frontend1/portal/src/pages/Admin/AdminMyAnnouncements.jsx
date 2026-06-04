@@ -265,9 +265,9 @@ export default function AdminMyAnnouncements() {
                 filter === 'unread' ? `Unread (${unreadCount})` :
                   `Read (${readCount})`}
             </CardTitle>
-            {unreadCount > 0 && (
+            {/* {unreadCount > 0 && (
               <UnreadBadge>{unreadCount} unread</UnreadBadge>
-            )}
+            )} */}
             <ActionGroup>
               <BulkBtn danger onClick={() => setConfirmDeleteAll(true)}>
                 <FaTrashAlt /> Delete All

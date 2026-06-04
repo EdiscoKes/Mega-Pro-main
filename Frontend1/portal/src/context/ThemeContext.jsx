@@ -8,7 +8,7 @@ export const ThemeContext = createContext();
 
 export const ThemeContextProvider = ({ children }) => {
   const [themeMode, setThemeMode] = useState(() => {
-    return localStorage.getItem('themeMode') || 'dark';
+    return localStorage.getItem('themeMode') || 'light';
   });
 
   const toggleTheme = useCallback(() => {

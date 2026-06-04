@@ -691,7 +691,7 @@ const AdminStudentReport = () => {
             await new Promise((r) => setTimeout(r, 300));
 
             const canvas = await html2canvas(el, {
-                scale: 2,
+                scale: 1.2,
                 useCORS: true,
                 allowTaint: true,
                 logging: false,
@@ -700,7 +700,10 @@ const AdminStudentReport = () => {
                 scrollY: 0,
             });
 
-            const imgData = canvas.toDataURL('image/png');
+
+
+            const imgData = canvas.toDataURL('image/jpeg', 0.75);
+
             const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
             const pdfW = pdf.internal.pageSize.getWidth();
             const pdfH = pdf.internal.pageSize.getHeight();

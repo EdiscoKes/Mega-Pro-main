@@ -134,18 +134,19 @@ const AdminLinks = [
   { icon: FaChalkboardTeacher, label: 'Teachers', path: '/admin/allteachers' },
   { icon: FaTachometerAlt, label: 'Parents', path: '/admin/parents' },
   {
-    icon: FaClipboardCheck, label: 'Attendance',
-    children: [
-      { label: 'Attendance', path: '/admin/adminattendance', icon: FaClipboardCheck },
-      { label: 'Attendance Reports', path: '/admin/attendance/reports', icon: FaChartLine },
-    ]
+    icon: FaClipboardCheck, label: 'Attendance Report', path: '/admin/adminattendance'
+    // children: [
+    //   { label: 'Attendance', path: '/admin/adminattendance', icon: FaClipboardCheck },
+    //   { label: 'Attendance Reports', path: '/admin/attendance/reports', icon: FaChartLine },
+    // ]
   },
   {
-    icon: FaMoneyBillAlt, label: 'Fees',
-    children: [
-      { label: 'Fee Records', path: '/admin/fees', icon: FaListAlt },
-      { label: 'New Payment', path: '/admin/fees/new', icon: FaUserPlus },
-    ]
+    icon: FaMoneyBillAlt, label: 'Fees', path: '/admin/fees'
+    // { label: 'Fee Records', path: '/admin/fees', icon: FaListAlt },
+    // children: [
+    //   { label: 'Fee Records', path: '/admin/fees', icon: FaListAlt },
+    //   { label: 'New Payment', path: '/admin/fees/new', icon: FaUserPlus },
+    // ]
   },
   // {
   //   icon: FaChartLine, label: 'Academic Report',
