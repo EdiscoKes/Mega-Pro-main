@@ -2646,6 +2646,33 @@ export default function AdminFeesDashboard() {
 
   /* ---------- student select ---------- */
   // react-select calls onChange with the full option object { value, label } or null
+  // const handleStudentChange = async (opt) => {
+  //   const studentId = opt ? opt.value : null;
+
+  //   if (!studentId) {
+  //     setSelectedStudent(null);
+  //     setFormData(prev => ({ ...prev, student_id: "", class_id: "" }));
+  //     return;
+  //   }
+
+  //   // Immediately store student_id using functional updater (avoids stale closure)
+  //   setFormData(prev => ({ ...prev, student_id: studentId }));
+
+  //   try {
+  //     const res = await api.get(`/api/students/${studentId}`);
+  //     const student = res.data?.student || res.data; // handle both shapes
+  //     setSelectedStudent(student);
+  //     setFormData(prev => ({
+  //       ...prev,
+  //       student_id: studentId,                               // re-affirm — never gets lost
+  //       class_id: student?.current_class_id || student?.class_id || "",
+  //     }));
+  //   } catch (err) {
+  //     console.error("Failed to fetch student:", err);
+  //     // keep student_id even if extra data fetch fails
+  //   }
+  // };
+
   const handleStudentChange = async (opt) => {
     const studentId = opt ? opt.value : null;
 
@@ -2655,28 +2682,34 @@ export default function AdminFeesDashboard() {
       return;
     }
 
-    // Immediately store student_id using functional updater (avoids stale closure)
     setFormData(prev => ({ ...prev, student_id: studentId }));
 
     try {
       const res = await api.get(`/api/students/${studentId}`);
-      const student = res.data?.student || res.data; // handle both shapes
-      setSelectedStudent(student);
+      const student = res.data?.student || res.data;
+
+      // console.log("📋 Raw student fields:", Object.keys(student));
+      // console.log("📋 class_id:", student.class_id);
+      // console.log("📋 current_class_id:", student.current_class_id);
+
+      const classId = student?.class_id || student?.current_class_id || "";
+
+      const className = student?.class_name || student?.current_class_name || "No class assigned";
+
+      setSelectedStudent({ ...student, class_name: className });
       setFormData(prev => ({
         ...prev,
-        student_id: studentId,                               // re-affirm — never gets lost
-        class_id: student?.current_class_id || student?.class_id || "",
+        student_id: studentId,
+        class_id: classId,
       }));
     } catch (err) {
       console.error("Failed to fetch student:", err);
-      // keep student_id even if extra data fetch fails
     }
   };
-
   /* ---------- create fee ---------- */
   const handleCreateFee = async () => {
     // Log what we're about to send — helps debug
-    console.log("📤 formData at submit:", formData);
+    // console.log("📤 formData at submit:", formData);
 
     const missing = [];
     if (!formData.student_id) missing.push("Student");
@@ -2943,7 +2976,7 @@ export default function AdminFeesDashboard() {
             {/* Semester — value is UUID string */}
             <FormGroup>
               <FieldLabel>Semester *</FieldLabel>
-              <ModalSelect
+              {/* <ModalSelect
                 value={formData.semester_id}
                 onChange={(e) => {
                   // e.target.value is the UUID string from option value={s.id}
@@ -2955,7 +2988,18 @@ export default function AdminFeesDashboard() {
                   // value={s.id} — this is a UUID string, keep it as-is
                   <option key={s.id} value={s.id}>{s.name}</option>
                 ))}
+              </ModalSelect> */}
+
+              <ModalSelect
+                value={formData.semester_id}
+                onChange={(e) => setFormData(prev => ({ ...prev, semester_id: e.target.value }))}
+              >
+                <option value="">Select semester…</option>
+                {semesters.map((s) => (
+                  <option key={s.id} value={s.id}>{s.name}</option>
+                ))}
               </ModalSelect>
+
             </FormGroup>
 
             {/* Total Due */}
@@ -2969,9 +3013,16 @@ export default function AdminFeesDashboard() {
               />
             </FormGroup>
 
-            {/* Due Date */}
+
             <FormGroup>
               <FieldLabel>Due Date</FieldLabel>
+              {/* <Input
+                type="date"
+                value={formData.due_date}
+                onChange={(e) => setFormData(prev => ({ ...prev, due_date: e.target.value }))}
+              /> */}
+
+              {/* Due Date */}
               <Input
                 type="date"
                 value={formData.due_date}
@@ -2982,11 +3033,18 @@ export default function AdminFeesDashboard() {
             {/* Notes */}
             <FormGroup>
               <FieldLabel>Notes (optional)</FieldLabel>
+              {/* <Textarea
+                value={formData.notes}
+                onChange={(e) => setFormData(prev => ({ ...prev, notes: e.target.value }))}
+                placeholder="e.g. Includes textbook fees"
+              /> */}
+
               <Textarea
                 value={formData.notes}
                 onChange={(e) => setFormData(prev => ({ ...prev, notes: e.target.value }))}
                 placeholder="e.g. Includes textbook fees"
               />
+
             </FormGroup>
 
             <ModalActions>
