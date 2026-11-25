@@ -20,7 +20,8 @@ import {
   FaListAlt,
   FaUserPlus,
   FaCog,
-  FaPhone
+  FaPhone,
+  FaBook
 } from 'react-icons/fa';
 import api from '../../api/api.js';
 
@@ -102,6 +103,7 @@ const ICON_COLORS = {
   'My Classes': 'linear-gradient(135deg,#43e97b,#38f9d7)',
   Grades: 'linear-gradient(135deg,#f093fb,#f5576c)',
   'My Children': 'linear-gradient(135deg,#fa709a,#fee140)',
+  'Lesson Notes': 'linear-gradient(135deg,#667eea,#00c4ff)',
 };
 
 function IconBadge({ icon: Icon, label, size = 17 }) {
@@ -156,6 +158,7 @@ const AdminLinks = [
   //   ]
   // },
   { icon: FaChalkboardTeacher, label: 'Semester Management', path: '/admin/semesters' },
+  { icon: FaBook, label: 'Lesson Notes', path: '/admin/lesson-notes' },
   {
     icon: FaBell, label: 'Notifications',
     children: [
@@ -172,6 +175,8 @@ const TeacherLinks = [
   { icon: FaClipboardCheck, label: 'Attendance', path: '/teacher/attendance' },
   { icon: FaChartLine, label: 'Grades', path: '/teacher/grades' },
   { icon: FaBell, label: 'Notifications', path: '/teacher/notifications' },
+
+  { icon: FaBook, label: 'Lesson Notes', path: '/teacher/lesson-notes' },
 ];
 
 const ParentGlobalLinks = [

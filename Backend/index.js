@@ -23,6 +23,12 @@ const verifyToken = require('./middleware/verifyToken.js');
 const gradeRoutes = require('./routes/gradeRoutes');
 const todoRoutes = require('./routes/todoRoutes');
 
+const lessonNotesRoutes = require('./routes/lessonNotes.route.js')
+
+
+// const lessonNotesRoutes = require('./routes/lessonNotes.routes');
+
+
 const feeRoutes = require('./routes/feeRoutes');
 const announcementRoutes = require('./routes/announcementRoutes');
 const notificationRoutes = require('./routes/notificationRoutes');
@@ -55,8 +61,8 @@ app.set("trust proxy", 1);
 
 app.use(cors({
   // origin: "https://mega-pro-main.vercel.app", // real domain
-  origin: process.env.FRONTEND_URL,
-  // origin: "http://localhost:5173",
+  // origin: process.env.FRONTEND_URL,
+  origin: "http://localhost:5173",
   credentials: true,
   methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
   allowedHeaders: ["Content-Type", "Authorization"],
@@ -109,6 +115,8 @@ app.use('/api/grade-components', gradeComponentRoutes);
 app.use('/api/auth', authRoutes);
 
 app.use('/api/grade-items', gradeItemRoutes);
+
+app.use('/api/lesson-notes', lessonNotesRoutes);
 
 const dashboardRoutes = require("./routes/dashboardRoutes");
 app.use("/api/dashboard", dashboardRoute);

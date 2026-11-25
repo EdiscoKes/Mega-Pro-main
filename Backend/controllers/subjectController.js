@@ -120,7 +120,10 @@ export const assignTeacherToClassSubject = async (req, res) => {
   const { class_id, subject_id, teacher_id } = req.body;
   try {
     const result = await pool.query(
+
+      // `INSERT INTO class_subject_teachers (class_id, subject_id, teacher_id)
       `INSERT INTO class_subject_teachers (class_id, subject_id, teacher_id)
+
        VALUES ($1, $2, $3) ON CONFLICT (class_id, subject_id) 
        DO UPDATE SET teacher_id = EXCLUDED.teacher_id RETURNING *`,
       [class_id, subject_id, teacher_id]

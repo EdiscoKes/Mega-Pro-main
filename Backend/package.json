@@ -11,6 +11,8 @@
   "author": "Edward Koranteng",
   "license": "ISC",
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1177.0",
+    "@aws-sdk/s3-request-presigner": "^3.1177.0",
     "@getbrevo/brevo": "^4.0.1",
     "bcrypt": "^6.0.0",
     "bcryptjs": "^3.0.2",
@@ -22,8 +24,9 @@
     "firebase-admin": "^13.7.0",
     "helmet": "^8.1.0",
     "jsonwebtoken": "^9.0.2",
-    "multer": "^2.0.2",
-    "pg": "^8.16.3"
+    "multer": "^2.5.0",
+    "pg": "^8.16.3",
+    "uuid": "^14.0.3"
   },
   "devDependencies": {
     "baseline-browser-mapping": "^2.10.0",

@@ -55,6 +55,21 @@ import ParentDetailPage from './pages/Parent/ParentDetailPage.jsx';
 import { ThemeProvider } from "styled-components";
 import { lightTheme, darkTheme } from './styles/Themes.js'
 
+
+// Teacher routes
+import TeacherLessonNotes      from './pages/Teacher/TeacherLessonNotes';
+import TeacherLessonNoteMonth  from './pages/Teacher/TeacherLessonNoteMonth';
+
+
+// Admin routes
+import AdminLessonNotes        from './pages/Admin/AdminLessonNotes';
+import AdminLessonNoteMonth    from './pages/Admin/AdminLessonNoteMonth.jsx';
+
+{/* <Route path="/admin/lesson-notes"            element={<AdminLessonNotes />} /> */}
+{/* <Route path="/admin/lesson-notes/:monthId"   element={<AdminLessonNoteMonth />} /> */}
+
+
+
 import AdminStudentReport from './pages/Admin/AdminStudentReport.jsx';
  
 // Add this route inside the Admin <Route path="/admin"> block,
@@ -126,6 +141,12 @@ const [darkMode, setDarkMode] = useState(false);
                 <Route path="students/add" element={<AddStudent />} />
                 <Route path="students/edit/:id" element={<EditStudent />} />
                 <Route path="students/view/:id" element={<StudentDetails />} />
+       
+
+
+<Route path="/admin/lesson-notes"            element={<AdminLessonNotes />} />
+<Route path="/admin/lesson-notes/:monthId"   element={<AdminLessonNoteMonth />} />
+
 
                  <Route
   path="students/:studentId/academic-report"
@@ -133,6 +154,8 @@ const [darkMode, setDarkMode] = useState(false);
 />
 
                 <Route path="/admin/parents/:parentId" element={<ParentDetailPage />} />
+
+
 
                 <Route
                   path="teachers"
@@ -218,8 +241,11 @@ const [darkMode, setDarkMode] = useState(false);
                 <Route path="classes" element={<TeacherClasses />} />
                 <Route path="attendance" element={<AttendanceMarking />} />
                 <Route path="grades" element={<TeacherGrading />} />
-                 <Route path="teacher/help-center" element={<HelpCenter />} />
+                <Route path="teacher/help-center" element={<HelpCenter />} />
                 
+                
+ <Route path="/teacher/lesson-notes"   element={<TeacherLessonNotes />} /> 
+ <Route path="/teacher/lesson-notes/:monthId" element={<TeacherLessonNoteMonth />} /> 
 
                 <Route
                   path="report/:classId/:studentId"
